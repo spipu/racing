@@ -1,8 +1,14 @@
 # Spipu-Racing
 
-A PWA racing game after Virtua Racing Deluxe (Sega 32X). Personal project, not distributed: the data of the original game (© SEGA 1994) must not be redistributed. The game is free and non-profit: any commercial use, direct or indirect (sale, rental, advertising, subscription, donations or any other form of payment), is prohibited.
+A PWA racing game after Virtua Racing Deluxe (Sega 32X), distributed free of charge. The five courses of the original and their mirrored versions, the three cars, the physics and the sounds, taken from the original game and drawn in high definition at the screen's frame rate, with the mechanics at work in the pits. Race against the clock in automatic or manual transmission, from the cockpit or three outside views, with the keyboard, a gamepad or touch controls. Installable as a PWA, playable offline; the best laps are kept on the device.
 
-## The game
+**Play it: [racing.spipu.net](https://racing.spipu.net/)**
+
+![The main menu](doc/menu.jpg)
+
+Built on the Spipu3D engine and the PWA core of [3d-engine](https://github.com/spipu/3d-engine), copied as they are.
+
+## Description
 
 - **Time trial**: alone on the track, on the five courses of the original (Big Forest, Bay Bridge, Acropolis, Highland, Sand Park) and their mirrored versions, with the three cars (Formula, Stock, Prototype) in automatic or manual transmission; from 5 to 50 laps.
 - **True to the original**: models, colours, skies, physics, collisions, cameras and sound effects taken from the ROM, in high definition and at the screen's frame rate.
@@ -17,26 +23,32 @@ A PWA racing game after Virtua Racing Deluxe (Sega 32X). Personal project, not d
 - **Installable application**, usable offline.
 - To come: races with several players over the network.
 
-## Tree
+## How to install
 
-```
-bench/             reference traces of the original game, recording and comparison of the physics and of the race
-├── recorder/      trace recorder (libretro front end in C for PicoDrive)
-├── goldens/       measures a check must not exceed (the pit mechanic's speed jumps)
-├── scenarios/     input scenarios replayed in the original game
-└── traces/        recorded traces (one JSON line per frame, gzip)
-tools/
-├── export/        exporter of the ROM data to website/assets/virtual_racing/
-├── icon/          icon set generation from website/icon/icon.svg
-└── pitCrewViewer/ viewer of the pit crew models around the cars
-website/           the application, served as is
-```
+Worth doing on mobile, where the browser bars otherwise eat the screen. There is no in-app install button: the browser's own menu does it.
 
-`website/lib/oswald/` holds the Oswald font of the menus, under the SIL Open Font License 1.1, with its own LICENSE.md and attribution README.
+- **iOS / iPadOS** — use **Safari** (the option is unreliable in the other iOS browsers): tap the *Share* button, scroll down the sheet, *Add to Home Screen*, then *Add*. Launch it from the new icon. iOS ignores the landscape request, so turn the device to landscape yourself.
+- **Android** — use **Chrome** (Edge and Samsung Internet work too): accept the install banner if it appears, otherwise *⋮* → *Install app* (older versions say *Add to Home screen*), then *Install*. It comes up in landscape on its own.
+- **Desktop** — Chrome and Edge: the install icon in the address bar, or *⋮* → *Install*. Firefox has no PWA install; just play in the tab.
 
-`website/js/engine/` (Spipu3D, the 3D engine) and `website/js/webapp/` (the PWA core) are copied unchanged from their reference repository, [spipu/3d-engine](https://github.com/spipu/3d-engine), which also holds their checks and examples.
+## Controls
 
-## Test locally
+Keyboard defaults below are **physical key positions** and every one of them can be remapped in the Controls options, one key per action — except `ESC`, the fixed pause key. The gamepad defaults below fit a PlayStation 5 pad; its buttons (pause included) and its steering axis can be remapped the same way.
+
+| Keyboard | Gamepad | Action |
+|---|---|---|
+| Left / Right arrows | Left stick | Steer (all or nothing on the keys, in proportion on the stick) |
+| Up arrow | R2 (button 7) | Accelerate |
+| Down arrow | L2 (button 6) | Brake |
+| E / Q | R1 / L1 (buttons 5 / 4) | Gear up / down (manual transmission) |
+| C | Triangle (button 3) | Change view |
+| ESC | Options (button 9) | Pause menu (`ESC` not remappable) |
+
+On a touch screen: a steering stick in the bottom-left quarter, accelerate and brake buttons at the bottom right (the gear buttons above them in manual transmission), the pause and view buttons at the top.
+
+The gamepad is only visible to the page after a button has been pressed on it (browser privacy rule). The device is chosen automatically — the gamepad once detected, the touch controls on a touch-only device, otherwise the keyboard — and the **Device** line of the Controls options can force one of the devices available.
+
+## Run it locally
 
 ```bash
 python3 -m http.server 8082 --directory website
@@ -44,45 +56,27 @@ python3 -m http.server 8082 --directory website
 
 Then `http://localhost:8082/`.
 
-## Reference traces
+## Checks
 
-Prerequisites, outside the repository: in `.source/`, the ROM `Virtua Racing Deluxe (USA).32x` (MD5 `72b1ad0f949f68da7d0a6339ecd51a3f`) and the compiled PicoDrive libretro core (`.source/picodrive/picodrive_libretro.so`, `make -f Makefile.libretro`).
-
-```bash
-node bench/recordTraces.js              # every scenario
-node bench/recordTraces.js wall         # one scenario
-```
-
-Each scenario replays the Time Attack menu navigation (car, transmission, course), or the 2 players VS one (`setup two_players`, the second player's buttons prefixed `2.`), then its inputs; the trace keeps, frame by frame from the start, the state of the player's car and the game's global variables. A `poke <address> <word>` line writes to the game's RAM (the car placed before the pits or the finish line, damage); the comparison then starts again from the traced state. A `from load` line records from the loading of the race (before the opening), `block <address> <bytes>` traces one more RAM block, `autopilot <frames>` has the original game drive the car along its racing line.
-
-## Physics comparison
+Run from the repository root, in Node, without a browser. Recording traces also needs, outside the repository, in `.source/`: the ROM `Virtua Racing Deluxe (USA).32x` (MD5 `72b1ad0f949f68da7d0a6339ecd51a3f`) and the compiled PicoDrive libretro core (`.source/picodrive/picodrive_libretro.so`, `make -f Makefile.libretro`).
 
 ```bash
-node bench/comparePhysics.js                         # every scenario, tick by tick
-node bench/comparePhysics.js wall --ticks 50         # one scenario, its first 50 ticks
-node bench/comparePhysics.js --continuous --rate 3   # variable step physics, 3 steps a tick
+node bench/recordTraces.js                              # records every scenario in the original game
+node bench/recordTraces.js wall                         # one scenario
+node bench/comparePhysics.js                            # every scenario, tick by tick
+node bench/comparePhysics.js wall --ticks 50            # one scenario, its first 50 ticks
+node bench/comparePhysics.js --continuous --rate 3      # variable step physics, 3 steps a tick
+node bench/compareRace.js                               # the races recorded from their loading
+node bench/compareRace.js race_big_forest --show 1-30   # the detail of chosen ticks
+node bench/compareCars.js                               # the 2 players VS scenarios, tick by tick
+node bench/compareCars.js --rate 3                      # also the variable step physics, 3 steps a tick
+node bench/compareCars.js --ranked                      # the contacts in the order of the race of the game, by rank
 ```
 
-The default mode chains `RacingCarPhysics` tick by tick from the first state of the trace: each field that differs from the original game is reported, then set back to the trace. Every scenario must come out `identical`. The `--continuous` mode lets `RacingCarContinuousPhysics` run freely and measures the gap in path (metres) and speed (%); it fails beyond 1.5 m or 2 %. The `views` and `views_3button` scenarios serve the camera transitions: they are compared only when named; the races recorded from their loading belong to the race comparison.
-
-## Race comparison
-
-```bash
-node bench/compareRace.js                              # the races recorded from their loading
-node bench/compareRace.js race_big_forest --show 1-30  # the detail of chosen ticks
-```
-
-Replays a whole race (start, laps, checkpoints, pit stop, finish) and compares tick by tick what the player sees and hears: start signs, lights, mechanics, messages, checkpoint gaps, pit stop, blinds, race sounds, lap times and the arrival of the results. The recorded races cover the five courses and a race with a pit stop; all must come out `identical`.
-
-## Car against car comparison
-
-```bash
-node bench/compareCars.js             # the 2 players VS scenarios, tick by tick
-node bench/compareCars.js --rate 3    # also the variable step physics, 3 steps a tick
-node bench/compareCars.js --ranked    # the contacts in the order of the race of the game, by rank
-```
-
-Replays both cars of the 2 players VS mode and their contacts (pushed apart, speeds exchanged with a shock, a hit far faster than the other car): every tick must come out `identical` to the original game. With `--rate`, the variable step physics runs each tick of both cars, then the contact test, and the gap to the exact physics is measured.
+- `recordTraces.js` — replays the Time Attack menu navigation (car, transmission, course), or the 2 players VS one (`setup two_players`, the second player's buttons prefixed `2.`), then the scenario's inputs; the trace keeps, frame by frame from the start, the state of the player's car and the game's global variables. A `poke <address> <word>` line writes to the game's RAM (the car placed before the pits or the finish line, damage); the comparison then starts again from the traced state. A `from load` line records from the loading of the race (before the opening), `block <address> <bytes>` traces one more RAM block, `autopilot <frames>` has the original game drive the car along its racing line.
+- `comparePhysics.js` — chains `RacingCarPhysics` tick by tick from the first state of the trace: each field that differs from the original game is reported, then set back to the trace; every scenario must come out `identical`. The `--continuous` mode lets `RacingCarContinuousPhysics` run freely and measures the gap in path (metres) and speed (%); it fails beyond 1.5 m or 2 %. The `views` and `views_3button` scenarios serve the camera transitions: they are compared only when named; the races recorded from their loading belong to `compareRace.js`.
+- `compareRace.js` — replays a whole race (start, laps, checkpoints, pit stop, finish) and compares tick by tick what the player sees and hears: start signs, lights, mechanics, messages, checkpoint gaps, pit stop, blinds, race sounds, lap times and the arrival of the results. The recorded races cover the five courses and a race with a pit stop; all must come out `identical`.
+- `compareCars.js` — replays both cars of the 2 players VS mode and their contacts (pushed apart, speeds exchanged with a shock, a hit far faster than the other car): every tick must come out `identical` to the original game. With `--rate`, the variable step physics runs each tick of both cars, then the contact test, and the gap to the exact physics is measured.
 
 ## Pit crew models
 
@@ -108,3 +102,41 @@ node tools/export/recordJingles.js 98        # only the jingles named, the other
 ```bash
 node tools/icon/buildIcons.js                # regenerates the PNGs and favicon.ico from website/icon/icon.svg
 ```
+
+## Tree
+
+```
+bench/                        Reference traces of the original game, recording and comparison of the physics and of the race
+├── goldens/                  Measures a check must not exceed (the pit mechanic's speed jumps)
+├── recorder/                 Trace recorder (libretro front end in C for PicoDrive)
+├── scenarios/                Input scenarios replayed in the original game
+└── traces/                   Recorded traces (one JSON line per frame, gzip)
+doc/                          Screenshot shown in this README
+tools/
+├── export/                   Exporter of the ROM data to website/assets/virtual_racing/
+├── icon/                     Icon set generation from website/icon/icon.svg
+└── pitCrewViewer/            Viewer of the pit crew models around the cars
+website/                      The application, served as it is
+├── assets/
+│   └── virtual_racing/       Data exported from the ROM of the original game (© SEGA — own LICENSE.md + README.md)
+├── css/                      Shell, menu theme and HUD; webapp/: the structure of the generic menus
+├── icon/                     The standard icon set, drawn from icon.svg
+├── js/
+│   ├── engine/               Spipu3D 3D engine (copy of 3d-engine)
+│   ├── racing/               The game: catalog, palettes, car colours, engine sound, sessions, settings, best times, texts (en + fr + it + es)
+│   │   ├── game/             The race: car physics, collisions, cameras, HUD and map, pit crew and pit work, race control, roles, simulation, presentation
+│   │   ├── menu/             Menu screens and modals: main menu, course, car, best laps, multiplayer, options, pause, results, standings
+│   │   └── net/              Multiplayer of the game: protocol, turn cycle, state and command codecs, events, replica applier
+│   └── webapp/               PWA core: bootstrap, storage, settings, translations, inputs, menus, network (copy of 3d-engine)
+└── lib/
+    ├── oswald/               Vendored Oswald font of the menus (SIL OFL 1.1 — own LICENSE.md + README.md)
+    └── zxing-wasm/           Vendored zxing-wasm QR code reader and writer (MIT, Apache-2.0, BSD-3 — own LICENSE.md + README.md)
+```
+
+## License
+
+This program is distributed under the MIT License — see the [./LICENSE.md](./LICENSE.md) file, except:
+
+* the `website/assets/virtual_racing/` directory (data extracted from the ROM of Virtua Racing Deluxe), © SEGA 1994, all rights reserved by SEGA, with its own LICENSE.md and README.
+* the `website/lib/oswald/` directory (the Oswald font of the menus), distributed under the SIL Open Font License 1.1, with its own LICENSE.md and attribution README.
+* the `website/lib/zxing-wasm/` directory (the vendored QR code library), distributed under the MIT, Apache-2.0 and BSD-3-Clause licences of its three components, all permissive, with its own LICENSE.md.

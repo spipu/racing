@@ -141,7 +141,9 @@ class RacingOptionsModal extends AppMenuSettingsModal {
             this._addLines(lines);
         }
         this._addHeading(appTranslator.get('help.about'));
-        this._addLines(['help.about.what', 'help.about.sega', 'help.about.commercial', 'help.about.author', 'help.about.font']);
+        this._addLines(['help.about.what', 'help.about.sega', 'help.about.author', 'help.about.source']);
+        this._addExternalLink(RacingOptionsModal.SOURCE);
+        this._addLines(['help.about.licence']);
         this._addLines(['help.about.copyright'], {year: new Date().getFullYear()});
     }
 
@@ -158,6 +160,7 @@ class RacingOptionsModal extends AppMenuSettingsModal {
 }
 
 RacingOptionsModal.DEVICE_REFRESH_MS = 500;
+RacingOptionsModal.SOURCE            = 'https://github.com/spipu/racing';
 RacingOptionsModal.RENDERER_KEY      = 'display.renderer';
 // The help page: each heading and its lines.
 RacingOptionsModal.HELP = [

@@ -843,16 +843,10 @@ class RacingTranslations {
                 es: 'Spipu-Racing es un juego de carreras que retoma Virtua Racing Deluxe (Sega 32X): los circuitos, coches, físicas y efectos de sonido originales, en alta definición en el navegador.'
             },
             'help.about.sega': {
-                fr: 'Virtua Racing Deluxe © SEGA 1992, 1994 : les données du jeu d\'origine sont utilisées pour un usage privé uniquement.',
-                en: 'Virtua Racing Deluxe © SEGA 1992, 1994: the data of the original game is used for private use only.',
-                it: 'Virtua Racing Deluxe © SEGA 1992, 1994: i dati del gioco originale sono utilizzati solo per uso privato.',
-                es: 'Virtua Racing Deluxe © SEGA 1992, 1994: los datos del juego original se utilizan solo para uso privado.'
-            },
-            'help.about.commercial': {
-                fr: 'Spipu-Racing est gratuit et à but non lucratif. Toute exploitation commerciale, directe ou indirecte, est interdite : vente, location, publicité, abonnement, dons ou toute autre forme de rémunération ou de profit.',
-                en: 'Spipu-Racing is free and non-profit. Any commercial use, direct or indirect, is prohibited: sale, rental, advertising, subscription, donations or any other form of payment or profit.',
-                it: 'Spipu-Racing è gratuito e senza scopo di lucro. Qualsiasi sfruttamento commerciale, diretto o indiretto, è vietato: vendita, noleggio, pubblicità, abbonamento, donazioni o qualsiasi altra forma di compenso o profitto.',
-                es: 'Spipu-Racing es gratuito y sin ánimo de lucro. Queda prohibida toda explotación comercial, directa o indirecta: venta, alquiler, publicidad, suscripción, donaciones o cualquier otra forma de remuneración o beneficio.'
+                fr: 'Virtua Racing Deluxe © SEGA 1992, 1994 : les données du jeu d\'origine appartiennent à SEGA, tous droits réservés.',
+                en: 'Virtua Racing Deluxe © SEGA 1992, 1994: the data of the original game belongs to SEGA, all rights reserved.',
+                it: 'Virtua Racing Deluxe © SEGA 1992, 1994: i dati del gioco originale appartengono a SEGA, tutti i diritti riservati.',
+                es: 'Virtua Racing Deluxe © SEGA 1992, 1994: los datos del juego original pertenecen a SEGA, todos los derechos reservados.'
             },
             'help.about.author': {
                 fr: 'Développé par Spipu (Laurent Minguet).',
@@ -860,11 +854,17 @@ class RacingTranslations {
                 it: 'Sviluppato da Spipu (Laurent Minguet).',
                 es: 'Desarrollado por Spipu (Laurent Minguet).'
             },
-            'help.about.font': {
-                fr: 'Police des menus : Oswald, sous licence SIL OFL 1.1.',
-                en: 'Font of the menus: Oswald, under the SIL OFL 1.1 licence.',
-                it: 'Carattere dei menu: Oswald, con licenza SIL OFL 1.1.',
-                es: 'Tipografía de los menús: Oswald, bajo licencia SIL OFL 1.1.'
+            'help.about.source': {
+                fr: 'Code source du projet :',
+                en: 'Project source code:',
+                it: 'Codice sorgente del progetto:',
+                es: 'Código fuente del proyecto:'
+            },
+            'help.about.licence': {
+                fr: 'Licence MIT — à l\'exception des données du jeu d\'origine, propriété de SEGA, de la bibliothèque QR zxing-wasm, sous licences MIT, Apache-2.0 et BSD-3, et de la police Oswald, sous licence SIL OFL 1.1.',
+                en: 'MIT licence — except the data of the original game, owned by SEGA, the zxing-wasm QR library, under the MIT, Apache-2.0 and BSD-3 licences, and the Oswald font, under the SIL OFL 1.1 licence.',
+                it: 'Licenza MIT — a eccezione dei dati del gioco originale, di proprietà di SEGA, della libreria QR zxing-wasm, con licenze MIT, Apache-2.0 e BSD-3, e del carattere Oswald, con licenza SIL OFL 1.1.',
+                es: 'Licencia MIT — salvo los datos del juego original, propiedad de SEGA, la biblioteca QR zxing-wasm, bajo licencias MIT, Apache-2.0 y BSD-3, y la tipografía Oswald, bajo licencia SIL OFL 1.1.'
             },
             'help.about.copyright': {
                 fr: '© {year} Spipu.',
