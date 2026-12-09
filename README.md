@@ -4,7 +4,7 @@ A PWA racing game after Virtua Racing Deluxe (Sega 32X), distributed free of cha
 
 **Play it: [racing.spipu.net](https://racing.spipu.net/)**
 
-![The main menu](doc/menu.jpg)
+![The main menu](doc/screenshot-menu.jpg)
 
 Built on the Spipu3D engine and the PWA core of [3d-engine](https://github.com/spipu/3d-engine), copied as they are.
 
@@ -14,22 +14,22 @@ Built on the Spipu3D engine and the PWA core of [3d-engine](https://github.com/s
 - **True to the original**: models, colours, skies, physics, collisions, cameras and sound effects taken from the ROM, in high definition and at the screen's frame rate.
 - **How a race goes**: pit start with the mechanics at Big Forest, start lights elsewhere; lap times, gaps to the record at the checkpoints, lap messages, wrong way; at the finish, the results (time of each lap, best lap, total time, new records).
 
-![The pit start at Big Forest, the mechanics at work around the car](doc/pit-start.jpg)
+![The pit start at Big Forest, the mechanics at work around the car](doc/screenshot-pit-start.jpg)
 
 - **Damage and pits**: a head-on crash at full speed damages the car; at Big Forest, Acropolis and Highland, a pit stop repairs it, with the mechanics animated.
 - **Multiplayer**: up to 8 players, their devices paired by QR code over WebRTC, with no game server; the host chooses the course, the car and the transmission, the others join in the lobby before the start. Each car in the colour of its player, the nicknames above the other cars, the cars colliding as in the original's 2 players mode; any pause freezes the race for everyone. Once the first player finishes, the others have 30 seconds; then the standings, and the host chooses what comes next, the session going on from one race to the next.
 
-![The lobby of the host, four players each with the colour of their car and their ping](doc/lobby.jpg)
+![The lobby of the host, four players each with the colour of their car and their ping](doc/screenshot-lobby.jpg)
 
-![Four players at Highland, each Formula in the colour of its player, the nicknames above the other cars](doc/multiplayer.jpg)
+![Four players at Highland, each Formula in the colour of its player, the nicknames above the other cars](doc/screenshot-multiplayer.jpg)
 
 - **Modern HUD**: rev counter, speed in km/h or mph, gear, laps, fastest lap and the times of the last laps, and a map of the course with the cars (the original's outline, start upwards), hidden from the options if wanted; with several players, the position in the race.
 
-![The Prototype at full speed towards the arch bridge of Big Forest, with the HUD](doc/race.jpg)
+![The Prototype at full speed towards the arch bridge of Big Forest, with the HUD](doc/screenshot-race.jpg)
 
 - **Four views**: cockpit with the steering wheel and the driver's arms, close view, far view, high view; the starting view is chosen in the options.
 
-![The cockpit of the Formula at Acropolis, the driver's arms on the steering wheel](doc/cockpit.jpg)
+![The cockpit of the Formula at Acropolis, the driver's arms on the steering wheel](doc/screenshot-cockpit.jpg)
 
 - **Sound**: the original's sound effects and jingles, the engine computed as the console's FM chip does, its pitch following the revs; with several players, the other cars heard by where they are.
 - **Controls**: keyboard, gamepad or touch controls, chosen automatically or forced, remappable in the options.
