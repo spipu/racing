@@ -1,6 +1,6 @@
 # Spipu-Racing
 
-A PWA racing game after Virtua Racing Deluxe (Sega 32X), distributed free of charge. The five courses of the original and their mirrored versions, the three cars, the physics and the sounds, taken from the original game and drawn in high definition at the screen's frame rate, with the mechanics at work in the pits. Race against the clock in automatic or manual transmission, from the cockpit or three outside views, with the keyboard, a gamepad or touch controls. Installable as a PWA, playable offline; the best laps are kept on the device.
+A PWA racing game after Virtua Racing Deluxe (Sega 32X), distributed free of charge. The five courses of the original and their mirrored versions, the three cars, the physics and the sounds, taken from the original game and drawn in high definition at the screen's frame rate, with the mechanics at work in the pits. Race against the clock, or against up to seven other players whose devices are paired by QR code, in automatic or manual transmission, from the cockpit or three outside views, with the keyboard, a gamepad or touch controls. Installable as a PWA, playable offline; the best laps are kept on the device.
 
 **Play it: [racing.spipu.net](https://racing.spipu.net/)**
 
@@ -14,14 +14,14 @@ Built on the Spipu3D engine and the PWA core of [3d-engine](https://github.com/s
 - **True to the original**: models, colours, skies, physics, collisions, cameras and sound effects taken from the ROM, in high definition and at the screen's frame rate.
 - **How a race goes**: pit start with the mechanics at Big Forest, start lights elsewhere; lap times, gaps to the record at the checkpoints, lap messages, wrong way; at the finish, the results (time of each lap, best lap, total time, new records).
 - **Damage and pits**: a head-on crash at full speed damages the car; at Big Forest, Acropolis and Highland, a pit stop repairs it, with the mechanics animated.
-- **Modern HUD**: rev counter, speed in km/h or mph, gear, laps, fastest lap and the times of the last laps, and a map of the course with the car (the original's outline, start upwards), hidden from the options if wanted.
+- **Multiplayer**: up to 8 players, their devices paired by QR code over WebRTC, with no game server; the host chooses the course, the car and the transmission, the others join in the lobby before the start. Each car in the colour of its player, the nicknames above the other cars, the cars colliding as in the original's 2 players mode; any pause freezes the race for everyone. Once the first player finishes, the others have 30 seconds; then the standings, and the host chooses what comes next, the session going on from one race to the next.
+- **Modern HUD**: rev counter, speed in km/h or mph, gear, laps, fastest lap and the times of the last laps, and a map of the course with the cars (the original's outline, start upwards), hidden from the options if wanted; with several players, the position in the race.
 - **Four views**: cockpit with the steering wheel and the driver's arms, close view, far view, high view; the starting view is chosen in the options.
-- **Sound**: the original's sound effects and jingles, the engine computed as the console's FM chip does, its pitch following the revs.
+- **Sound**: the original's sound effects and jingles, the engine computed as the console's FM chip does, its pitch following the revs; with several players, the other cars heard by where they are.
 - **Controls**: keyboard, gamepad or touch controls, chosen automatically or forced, remappable in the options.
 - **Records**: fastest lap and best race kept on the device, by course, version and car, shown and erased in "Best laps".
 - **Menus and help**: pause menu, options in tabs (display, race, sound, multiplayer, controls), a help explaining how a race goes; in English, French, Italian and Spanish.
 - **Installable application**, usable offline.
-- To come: races with several players over the network.
 
 ## How to install
 
@@ -50,11 +50,13 @@ The gamepad is only visible to the page after a button has been pressed on it (b
 
 ## Run it locally
 
+A modern browser (Chrome, Firefox, Edge) and any static HTTP server (Apache, Nginx, `python3 -m http.server`) — no build step, nothing server side:
+
 ```bash
 python3 -m http.server 8082 --directory website
 ```
 
-Then `http://localhost:8082/`.
+Then open `http://localhost:8082`.
 
 ## Checks
 
