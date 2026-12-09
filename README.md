@@ -113,7 +113,7 @@ bench/                        Reference traces of the original game, recording a
 ├── recorder/                 Trace recorder (libretro front end in C for PicoDrive)
 ├── scenarios/                Input scenarios replayed in the original game
 └── traces/                   Recorded traces (one JSON line per frame, gzip)
-doc/                          Screenshot shown in this README
+doc/                          Screenshots shown in this README
 tools/
 ├── export/                   Exporter of the ROM data to website/assets/virtual_racing/
 ├── icon/                     Icon set generation from website/icon/icon.svg
