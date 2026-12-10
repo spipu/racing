@@ -1,7 +1,7 @@
 # Virtua Racing Deluxe data — © SEGA 1994
 
-Data extracted from the ROM of **Virtua Racing Deluxe** (Sega 32X), private use
-only (see `LICENSE.md`).
+Data extracted from the ROM of **Virtua Racing Deluxe** (Sega 32X), © SEGA, all
+rights reserved (see `LICENSE.md`).
 
 - **Source**: `Virtua Racing Deluxe (USA).32x`, 3 145 728 bytes, MD5
   `72b1ad0f949f68da7d0a6339ecd51a3f`.
@@ -44,7 +44,7 @@ tool rebuilds it). `grids.<course>.<car>`: the 8 places of a race of up to 8 pla
 
 The mechanics are not exported: they were converted once from the ROM's animation frames (28 frames of 4 models
 for each mechanic, `$895B7E`) into glTF 2.0 files, which are now their own source (no tool rebuilds them). Each
-file states its origin and the private use in its `asset`.
+file states its origin and SEGA's rights in its `asset`.
 
 | File | Content |
 |---|---|
