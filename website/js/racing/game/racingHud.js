@@ -26,7 +26,9 @@ class RacingHud extends AbstractHud {
         this._race    = null;
         this._state   = null;
         this._car     = null;
-        this._course  = '';
+        this._course  = () => '';
+        this._labels  = [];     // {el, code}: the fixed labels, written again when the language changes
+        this._language = null;  // the language the labels were last written in
         this._manual  = false;
         this._map     = null;
         this._ping    = null;   // () => round trip in ms or null, during a session
@@ -40,7 +42,8 @@ class RacingHud extends AbstractHud {
     /**
      * @param {RacingRaceControl} race  - the display of the race shown
      * @param {RacingCarState}    state - its car's
-     * @param {{car: string, course: string, manual: boolean, map: RacingHudMap}} info - car code, course name, gearbox, map
+     * @param {{car: string, course: function(): string, manual: boolean, map: RacingHudMap}} info - car code, course name
+     *        (read in the current language), gearbox, map
      */
     bindRace(race, state, info) {
         this._race    = race;
@@ -102,9 +105,9 @@ class RacingHud extends AbstractHud {
 
         const stack = this._add(right, 'racing-hud-times-stack');
         const times = this._add(stack, 'racing-hud-block racing-hud-times');
-        this._add(times, 'racing-hud-label', appTranslator.get('hud.fastestLap'));
+        this._addText(times, 'racing-hud-label', 'hud.fastestLap');
         els.record  = this._add(times, 'racing-hud-time racing-hud-record');
-        this._add(times, 'racing-hud-label', appTranslator.get('hud.lapTime'));
+        this._addText(times, 'racing-hud-label', 'hud.lapTime');
         els.lapTime = this._add(times, 'racing-hud-time');
         els.lastLaps = this._add(times, 'racing-hud-last-laps');
         this._lapsShown = -1;
@@ -117,19 +120,19 @@ class RacingHud extends AbstractHud {
 
         const status = this._add(left, 'racing-hud-block racing-hud-status');
         els.placeRow = this._add(status, 'racing-hud-row');
-        this._add(els.placeRow, 'racing-hud-label', appTranslator.get('hud.position'));
+        this._addText(els.placeRow, 'racing-hud-label', 'hud.position');
         els.place    = this._add(els.placeRow, 'racing-hud-value');
         els.places   = this._add(els.placeRow, 'racing-hud-unit racing-hud-laps');
         const lapRow = this._add(status, 'racing-hud-row');
-        this._add(lapRow, 'racing-hud-label', appTranslator.get('hud.laps'));
+        this._addText(lapRow, 'racing-hud-label', 'hud.laps');
         els.lap      = this._add(lapRow, 'racing-hud-value');
         els.laps     = this._add(lapRow, 'racing-hud-unit racing-hud-laps');
         const speedRow = this._add(status, 'racing-hud-row');
-        this._add(speedRow, 'racing-hud-label', appTranslator.get('hud.speed'));
+        this._addText(speedRow, 'racing-hud-label', 'hud.speed');
         els.speed    = this._add(speedRow, 'racing-hud-value racing-hud-speed');
         els.unit     = this._add(speedRow, 'racing-hud-unit');
         els.gearRow  = this._add(status, 'racing-hud-row');
-        this._add(els.gearRow, 'racing-hud-label', appTranslator.get('hud.gear'));
+        this._addText(els.gearRow, 'racing-hud-label', 'hud.gear');
         els.gear     = this._add(els.gearRow, 'racing-hud-value racing-hud-gear');
         els.gearbox  = this._add(els.gearRow, 'racing-hud-unit');
 
@@ -139,14 +142,14 @@ class RacingHud extends AbstractHud {
         const centre = this._add(root, 'racing-hud-centre');
         els.sign     = this._add(centre, 'racing-hud-sign');
         els.lights   = this._add(centre, 'racing-hud-lights');
-        els.ready    = this._add(els.lights, 'racing-hud-ready', appTranslator.get('hud.ready'));
+        els.ready    = this._addText(els.lights, 'racing-hud-ready', 'hud.ready');
         els.lamps    = [RacingHud.ROW_RED, RacingHud.ROW_GREEN].map(() => {
             const row = this._add(els.lights, 'racing-hud-lamps');
             return Array.from({length: RacingHud.LAMPS}, () => this._add(row, 'racing-hud-lamp'));
         });
         els.notice   = this._add(centre, 'racing-hud-notice');
         els.finishIn = this._add(centre, 'racing-hud-finish-in');
-        els.pitStart = this._add(root, 'racing-hud-pit-start', appTranslator.get('hud.start.pitStart'));
+        els.pitStart = this._addText(root, 'racing-hud-pit-start', 'hud.start.pitStart');
         els.message  = this._add(centre, 'racing-hud-message');
         els.messageLabel = this._add(els.message, 'racing-hud-message-label');
         els.messageTime  = this._add(els.message, 'racing-hud-message-time');
@@ -181,6 +184,7 @@ class RacingHud extends AbstractHud {
         const race  = this._race;
         const state = this._state;
 
+        this._followLanguage();
         this._needle(state.smoothRpm);
         this._text('lapTime', RacingTime.format(race.lapMs));
         this._text('record', RacingTime.format((race.record === null) ? null : race.record.lapMs));
@@ -193,7 +197,6 @@ class RacingHud extends AbstractHud {
         this._text('unit', (mph ? 'mph' : 'km/h'));
         this._text('gear', String(state.gear + 1));
         this._text('gearbox', (this._manual ? '' : appTranslator.get('hud.automatic')));
-        this._text('course', this._course);
         const mapShown = racingSettings.isMapShown();
         this._display('map', mapShown);
         if (mapShown) {
@@ -334,7 +337,7 @@ class RacingHud extends AbstractHud {
         svg.appendChild(needle);
         this._els.needle = needle;
         block.appendChild(svg);
-        this._add(block, 'racing-hud-label racing-hud-tach-label', appTranslator.get('hud.rpm'));
+        this._addText(block, 'racing-hud-label racing-hud-tach-label', 'hud.rpm');
     }
 
     // $B06A: $800 + min($800, 1.5 x (bound(+$7E - 6000, 0, 11000) >> 3)) in 1/8192 turn, $800 the top graduation.
@@ -375,6 +378,28 @@ class RacingHud extends AbstractHud {
     }
 
     // --- DOM, rewritten only on a change ---
+
+    // A label in the current language, written again when it changes.
+    _addText(parent, className, code) {
+        const el = this._add(parent, className, appTranslator.get(code));
+        this._labels.push({el: el, code: code});
+
+        return el;
+    }
+
+    // The language changed (the options of the pause): the labels, the course and the last laps in the new one.
+    _followLanguage() {
+        const language = appTranslator.getLanguage();
+        if (language === this._language) {
+            return;
+        }
+        this._language = language;
+        for (const label of this._labels) {
+            label.el.textContent = appTranslator.get(label.code);
+        }
+        this._text('course', this._course());
+        this._lapsShown = -1;
+    }
 
     _add(parent, className, text = null) {
         const el = document.createElement('div');

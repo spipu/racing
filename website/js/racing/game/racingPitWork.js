@@ -36,11 +36,11 @@ class RacingPitWork {
             this._started = false;
         }
         if (this._started) {
-            this._seconds += ((ticks * RacingGame.TICK_MS) / RacingGame.MS_PER_SECOND);
+            this._seconds += ((ticks * RacingRaceControl.TICK_MS) / RacingPitWork.MS_PER_SECOND);
             this._repair();
             if (!this._finished && (this._seconds >= this._schedule.finishedAt())) {
                 this._finished  = true;
-                this._releaseIn = ((RacingPitCrewSchedule.RELEASE_DELAY * RacingGame.MS_PER_SECOND) / RacingGame.TICK_MS);
+                this._releaseIn = ((RacingPitCrewSchedule.RELEASE_DELAY * RacingPitWork.MS_PER_SECOND) / RacingRaceControl.TICK_MS);
             }
         }
         this._release(ticks);
@@ -84,3 +84,5 @@ class RacingPitWork {
         }
     }
 }
+
+RacingPitWork.MS_PER_SECOND = 1000;

@@ -54,7 +54,8 @@ class RacingSimulation {
      * @param {object}   data.race             - race.json
      * @param {object}   data.course           - the course's export (its collision)
      * @param {object}   data.multiplayerGrids - multiplayer_grids.json
-     * @param {object}   data.selection        - {course, mirror, car, gearbox}
+     * @param {object}   data.selection        - {course, mirror, reverse, car, gearbox}
+     * @param {boolean}  data.manual           - the manual gearbox
      * @param {boolean}  data.multiplayer      - a race of several players
      * @param {int}      data.laps
      * @param {string[]} data.lapJingles       - music command of the lap done, by laps done (racingSound.laps)
@@ -80,7 +81,7 @@ class RacingSimulation {
      */
     addPlayer(player, record) {
         const {physics: physicsData, race, selection, multiplayer} = this._data;
-        const physics = new RacingCarContinuousPhysics(physicsData, selection.car, (selection.gearbox === RacingMenuNavigator.GEARBOX_MANUAL), {
+        const physics = new RacingCarContinuousPhysics(physicsData, selection.car, this._data.manual, {
             index:     racingCatalog.getCourseIndex(selection.course),
             collision: this._collision,
             ...race.courses[selection.course],

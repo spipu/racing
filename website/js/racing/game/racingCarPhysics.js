@@ -2067,11 +2067,11 @@ RacingCarPhysics.SPARKS_FRAMES    = [0, 1, 2, 3, 4, 6, 8, 9, 10];
 RacingCarPhysics.SPARKS_FAST_FRAMES = [0, 1, 1, 2, 3, 3, 4, 5, 5, 6, 7, 7, 8, 9, 9, 10];
 RacingCarPhysics.SPRAY_SPEED      = 20;
 RacingCarPhysics.SPRAY_FAST_SPEED = 0x78;
-RacingCarPhysics.FLAG_SHOCK       = 0x1000;
-RacingCarPhysics.FLAG_PIT         = 0x0200;
+RacingCarPhysics.FLAG_SHOCK        = 0x1000;
+RacingCarPhysics.FLAG_PIT          = 0x0200;
 // +$02 bit 14: a split to show (a line crossed, a checkpoint, a pit stop left), taken by $825C.
-RacingCarPhysics.FLAG_SPLIT       = 0x4000;
-RacingCarPhysics.FLAG_SHOCK_HARD  = 0x2000;
+RacingCarPhysics.FLAG_SPLIT        = 0x4000;
+RacingCarPhysics.FLAG_SHOCK_HARD   = 0x2000;
 // +$02 bit 11: a contact faster than $C8D0 ($AFB4), read by nothing in the physics ported.
 RacingCarPhysics.FLAG_CONTACT_FAST = 0x0800;
 // Two-player contact ($AF18, $AE0A): height gap, push, speed bound, the angle into the corner tables.

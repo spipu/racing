@@ -93,7 +93,8 @@ class RacingGame {
         loader.beginBatch();
         this._presentation.setOutcome(this._role.getOutcome()).setNicknames((id) => this._role.getNickname(id))
             .build({course, cars, palettes, race, physics, roster: this._roster, slots, multiplayer});
-        this._role.adoptRace({course, race, physics, multiplayerGrids, selection, multiplayer, laps, lapJingles: racingSound.laps},
+        const manual = (selection.gearbox === RacingMenuNavigator.GEARBOX_MANUAL);
+        this._role.adoptRace({course, race, physics, multiplayerGrids, selection, manual, multiplayer, laps, lapJingles: racingSound.laps},
             (result) => this._guard(this._finish, result), (lap) => this._saveRecord(lap.lapMs, null, lap.checkpointsMs));
         const noSplits = new Array(RacingRaceControl.CHECKPOINTS).fill(null);
         this._role.enterRace((((best !== null) && (best.lapMs !== null)) ? {lapMs: best.lapMs, checkpointsMs: (best.checkpointsMs ?? noSplits)} : null));
