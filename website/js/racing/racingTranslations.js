@@ -297,10 +297,10 @@ class RacingTranslations {
                 es: 'Ayuda'
             },
             'menu.storageUnavailable': {
-                fr: 'Stockage navigateur indisponible — les paramètres ne seront pas enregistrés.',
-                en: 'Browser storage unavailable — the settings will not be saved.',
-                it: 'Archiviazione del browser non disponibile — le impostazioni non verranno salvate.',
-                es: 'Almacenamiento del navegador no disponible — los ajustes no se guardarán.'
+                fr: 'Stockage navigateur indisponible - les paramètres ne seront pas enregistrés.',
+                en: 'Browser storage unavailable - the settings will not be saved.',
+                it: 'Archiviazione del browser non disponibile - le impostazioni non verranno salvate.',
+                es: 'Almacenamiento del navegador no disponible - los ajustes no se guardarán.'
             },
             'menu.catalogUnavailable': {
                 fr: 'Impossible de lire la liste des circuits et des voitures.',
@@ -563,10 +563,10 @@ class RacingTranslations {
                 es: 'Mostrar el mapa'
             },
             'settings.virtualPad.deadZone': {
-                fr: 'Stick de direction — zone morte',
-                en: 'Steering stick — dead zone',
-                it: 'Stick di sterzo — zona morta',
-                es: 'Stick de dirección — zona muerta'
+                fr: 'Stick de direction - zone morte',
+                en: 'Steering stick - dead zone',
+                it: 'Stick di sterzo - zona morta',
+                es: 'Stick de dirección - zona muerta'
             },
             'settings.multiplayer.laps': {
                 fr: 'Nombre de tours',
@@ -957,10 +957,10 @@ class RacingTranslations {
                 es: 'Código fuente del proyecto:'
             },
             'help.about.licence': {
-                fr: 'Licence MIT — à l\'exception des données du jeu d\'origine, propriété de SEGA, de la bibliothèque QR zxing-wasm, sous licences MIT, Apache-2.0 et BSD-3, et de la police Oswald, sous licence SIL OFL 1.1.',
-                en: 'MIT licence — except the data of the original game, owned by SEGA, the zxing-wasm QR library, under the MIT, Apache-2.0 and BSD-3 licences, and the Oswald font, under the SIL OFL 1.1 licence.',
-                it: 'Licenza MIT — a eccezione dei dati del gioco originale, di proprietà di SEGA, della libreria QR zxing-wasm, con licenze MIT, Apache-2.0 e BSD-3, e del carattere Oswald, con licenza SIL OFL 1.1.',
-                es: 'Licencia MIT — salvo los datos del juego original, propiedad de SEGA, la biblioteca QR zxing-wasm, bajo licencias MIT, Apache-2.0 y BSD-3, y la tipografía Oswald, bajo licencia SIL OFL 1.1.'
+                fr: 'Licence MIT - à l\'exception des données du jeu d\'origine, propriété de SEGA, de la bibliothèque QR zxing-wasm, sous licences MIT, Apache-2.0 et BSD-3, et de la police Oswald, sous licence SIL OFL 1.1.',
+                en: 'MIT licence - except the data of the original game, owned by SEGA, the zxing-wasm QR library, under the MIT, Apache-2.0 and BSD-3 licences, and the Oswald font, under the SIL OFL 1.1 licence.',
+                it: 'Licenza MIT - a eccezione dei dati del gioco originale, di proprietà di SEGA, della libreria QR zxing-wasm, con licenze MIT, Apache-2.0 e BSD-3, e del carattere Oswald, con licenza SIL OFL 1.1.',
+                es: 'Licencia MIT - salvo los datos del juego original, propiedad de SEGA, la biblioteca QR zxing-wasm, bajo licencias MIT, Apache-2.0 y BSD-3, y la tipografía Oswald, bajo licencia SIL OFL 1.1.'
             },
             'help.about.copyright': {
                 fr: '© {year} Spipu.',

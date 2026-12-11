@@ -652,6 +652,14 @@ class RacingCarPhysics {
     }
 
     /**
+     * @param {object} pit - race.json pit
+     * @returns {boolean} a reversed course's pits: a car in a box faces -z
+     */
+    static isPitTurned(pit) {
+        return ((pit.heading ?? RacingCarPhysics.PIT_HEADING) !== RacingCarPhysics.PIT_HEADING);
+    }
+
+    /**
      * $3BBB >> 16: frame of the mechanics after the given ticks of their work (7 frames in 30 ticks), the last held.
      */
     static crewFrame(ticks) {

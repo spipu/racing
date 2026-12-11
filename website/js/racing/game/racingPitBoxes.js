@@ -19,7 +19,7 @@ class RacingPitBoxes {
         const boxes = [{x: first[0], z: first[1], base: pit.mechanicBases[course]}];
         let place   = RacingPitBoxes._second(pit, course);
         // A reversed course's pits face -z: its second box is on the other side of the first one.
-        if ((place !== null) && ((pit.heading ?? RacingCarPhysics.PIT_HEADING) !== RacingCarPhysics.PIT_HEADING)) {
+        if ((place !== null) && RacingCarPhysics.isPitTurned(pit)) {
             place = [place[0], ((first[1] * 2) - place[1])];
         }
         if (withSecond && (place !== null)) {

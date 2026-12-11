@@ -25,7 +25,8 @@ class RacingRaceControl {
      * @param {object} course - race.json course (records, lineCorrection, checkpointCorrections)
      * @param {{lapMs: number, checkpointsMs: (number|null)[]}|null} record - the record of the course and car, null
      *        before any lap: the first lap makes it
-     * @param {string} start - START_PIT (Big Forest, in the pit box with the mechanics), START_LIGHTS, START_TWO_PLAYERS
+     * @param {string} start - START_PIT (the original's Big Forest, in the pit box with the mechanics: the race bench
+     *        only, the game starts on the grid), START_LIGHTS, START_TWO_PLAYERS
      * @param {string[]} lapJingles - music command of the lap done, by laps done ($8989EE)
      * @param {string[]} checkpointJingles - music command after a checkpoint, by laps done ($8256, mode Virtua Racing)
      */

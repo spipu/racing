@@ -59,7 +59,7 @@ class RacingPitCrew {
         const wrenchData    = loader.staticModels().get(this._wrenchId).toObjectData(materialColor, mirror);
         const hubs          = this._car.wheels.flatMap((wheel) => this._wheels.wheelsOf(wheel.model, wheel.offset));
         const [x, y, z]     = this._base;
-        const turned        = ((this._pit.heading ?? RacingCarPhysics.PIT_HEADING) !== RacingCarPhysics.PIT_HEADING);
+        const turned        = RacingCarPhysics.isPitTurned(this._pit);
         const ahead         = ((turned) ? -1 : 1);
         const rotation      = [0, ((turned) ? RacingPitCrew.HALF_TURN_DEGREES : 0), 0];
         this._mechanics = RacingPitCrew.CLIPS.map((name, n) => {
