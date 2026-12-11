@@ -93,7 +93,8 @@ class RacingSimulation {
         physics.drivenBackOnTrack = false;
         physics.pitWorkByCrew = true;
         physics.place(...RacingSimulation.startPlace(this._data, player.getId()));
-        if (multiplayer && (physics.progress > RacingCarPhysics.LINE_GAP)) {
+        // A place behind the line (Big Forest's grid, a reversed course's): the first crossing counts no lap.
+        if (physics.progress > RacingCarPhysics.LINE_GAP) {
             physics.startBehindLine();
         }
 
@@ -162,8 +163,8 @@ class RacingSimulation {
     }
 
     /**
-     * The Time Attack's place alone, else the slot's place of the grid of 8 — a sub poses its cars there too until the
-     * main's first state.
+     * The Time Attack's place alone (the pole of the grid at Big Forest, user decision: no more pit start), else the
+     * slot's place of the grid of 8; a sub poses its cars there too until the main's first state.
      *
      * @param {object} data - see adoptRace
      * @param {int}    slot - the player's
@@ -171,20 +172,20 @@ class RacingSimulation {
      */
     static startPlace(data, slot) {
         const {race, multiplayerGrids, selection, multiplayer} = data;
-        if (!multiplayer) {
-            return race.startGrids[selection.car].race[racingCatalog.getCourseIndex(selection.course)][RacingSimulation.TIME_ATTACK_PLACE];
+        if (multiplayer) {
+            return multiplayerGrids.grids[selection.course][selection.car][slot - RacingPlayer.MAIN_ID];
+        }
+        if (RacingSimulation.GRID_POLE_COURSES.includes(selection.course)) {
+            return multiplayerGrids.grids[selection.course][selection.car][RacingSimulation.POLE];
         }
 
-        return multiplayerGrids.grids[selection.course][selection.car][slot - RacingPlayer.MAIN_ID];
+        return race.startGrids[selection.car].race[racingCatalog.getCourseIndex(selection.course)][RacingSimulation.TIME_ATTACK_PLACE];
     }
 
-    // Big Forest starts alone in the pit box, with the mechanics ($6AB4); several players as the 2 players VS mode.
+    // Alone, the start lights on every course (user decision: the original starts Big Forest in the pit box, $6AB4);
+    // several players as the 2 players VS mode.
     _startKind() {
-        if (this._data.multiplayer) {
-            return RacingRaceControl.START_TWO_PLAYERS;
-        }
-
-        return ((RacingSimulation.PIT_START_COURSES.includes(this._data.selection.course)) ? RacingRaceControl.START_PIT : RacingRaceControl.START_LIGHTS);
+        return ((this._data.multiplayer) ? RacingRaceControl.START_TWO_PLAYERS : RacingRaceControl.START_LIGHTS);
     }
 
     /**
@@ -413,8 +414,9 @@ class RacingSimulation {
     }
 }
 
-// Big Forest starts in the pit box, with the mechanics ($6AB4).
-RacingSimulation.PIT_START_COURSES = ['big_forest'];
+// No grid of the original's Time Attack: its place is the pit box (user decision: the pole of the grid of 8 instead).
+RacingSimulation.GRID_POLE_COURSES = ['big_forest'];
+RacingSimulation.POLE              = 0;
 // A race alone starts on the first place of the race grid of the original, the Time Attack's.
 RacingSimulation.TIME_ATTACK_PLACE = 0;
 RacingSimulation.CONTACT_MIN_CARS  = 2;

@@ -11,7 +11,8 @@ class RacingCarPhysics {
      * @param {string} car     - car code
      * @param {boolean} manual - manual gearbox
      * @param {{index: int, collision: RacingCourseCollision, sectionPairs: int[][], sectionBytes: int[], crashSections: int[],
-     *          racePath: int[][], pitPath: int[][]}} course - race.json course, its collision
+     *          racePath: int[][], pitPath: int[][], bridge: (object|undefined)}} course - race.json course, its collision;
+     *          bridge: Bay Bridge's special cases when not the original's (RacingCarPhysics.BRIDGE), a reversed course
      */
     constructor(physics, car, manual, course) {
         const data = physics.cars[car];
@@ -27,6 +28,8 @@ class RacingCarPhysics {
         this._hitbox     = data.hitbox;
         this._strayPairs = physics.contactStrayPairs;
         this._course     = course;
+        // Bay Bridge's special cases, in the course's sections and progress: the reversed course turns them round.
+        this._bridge     = (course.bridge ?? RacingCarPhysics.BRIDGE);
         // No corner of the contact test ($AE0A) reaches farther than this from the other car, on x or on z.
         this._contactReach = RacingCarPhysics._contactReach(data, physics.contactStrayPairs);
 
@@ -783,7 +786,7 @@ class RacingCarPhysics {
             return;
         }
         this.wallTimer = this._endCountDown(this.wallTimer);
-        if ((this.wallTimer !== 0) || this._bridgeCrossing(RacingCarPhysics.BRIDGE_LAST_WALL)) {
+        if ((this.wallTimer !== 0) || this._bridgeCrossing(this._bridge.wall)) {
             return;
         }
         this.throttleGate = ((this._carIndex === RacingCarPhysics.CAR_PROTOTYPE) ? RacingCarPhysics.THROTTLE_GATE_PROTOTYPE : RacingCarPhysics.THROTTLE_GATE_WALL);
@@ -804,7 +807,7 @@ class RacingCarPhysics {
         this.crashRecovery = 0;
         this.crashPose     = [0, 0, 0, 0];
         this.speed = Math.max(this.speed, RacingCarPhysics.CRASH_RESTART_SPEED);
-        if (this._bridgeCrossing(RacingCarPhysics.BRIDGE_LAST_CRASH)) {
+        if (this._bridgeCrossing(this._bridge.crash)) {
             return;
         }
         this.throttleGate = RacingCarPhysics.THROTTLE_GATE_CRASH;
@@ -812,9 +815,9 @@ class RacingCarPhysics {
         this.shownHeading = this.heading;
     }
 
-    // The bridge of Bay Bridge (on its side lanes, progress $69..last) skips the throttle hold.
-    _bridgeCrossing(last) {
-        return (this._onBayBridge() && this._onSideLane() && (this.progress >= RacingCarPhysics.BRIDGE_FIRST) && (this.progress <= last));
+    // The bridge of Bay Bridge (on its side lanes, within a progress range) skips the throttle hold.
+    _bridgeCrossing(range) {
+        return (this._onBayBridge() && this._onSideLane() && (this.progress >= range[0]) && (this.progress <= range[1]));
     }
 
     _onBayBridge() {
@@ -1540,7 +1543,7 @@ class RacingCarPhysics {
             this._sound(RacingCarPhysics.SOUND_CRASH);
             return;
         }
-        if ((this._onBayBridge() && (this.section === RacingCarPhysics.BRIDGE_TUNNEL_SECTION)) || frontWalls || (angle > RacingCarPhysics.WALL_MAX_ANGLE)) {
+        if ((this._onBayBridge() && (this.section === this._bridge.tunnelSection)) || frontWalls || (angle > RacingCarPhysics.WALL_MAX_ANGLE)) {
             this._respawn(this.section, RacingCarPhysics.RESPAWN_TICKS);
             return;
         }
@@ -2100,10 +2103,8 @@ RacingCarPhysics.THROTTLE_GATE_WALL = 15;
 RacingCarPhysics.THROTTLE_GATE_PROTOTYPE = 4;
 RacingCarPhysics.THROTTLE_GATE_CRASH = 0x27;
 RacingCarPhysics.THROTTLE_GATE_START = 30;
-RacingCarPhysics.BRIDGE_FIRST     = 0x69;
-RacingCarPhysics.BRIDGE_LAST_WALL = 0x6F;
-RacingCarPhysics.BRIDGE_LAST_CRASH = 0x71;
-RacingCarPhysics.BRIDGE_TUNNEL_SECTION = 0xB1;
+// Bay Bridge: the progress ranges of the bridge ($69..$6F after a wall, $69..$71 after a crash), the tunnel's section.
+RacingCarPhysics.BRIDGE = Object.freeze({wall: [0x69, 0x6F], crash: [0x69, 0x71], tunnelSection: 0xB1});
 RacingCarPhysics.TILT_MASK        = 0x3FF;
 RacingCarPhysics.ATAN_LOW_END     = 0x400;
 RacingCarPhysics.ATAN_HIGH_END    = 0xD8F;

@@ -58,7 +58,7 @@ class RacingGame {
         // The record of this device, none before a first lap (no record of the original: user decision).
         const stored = (racingBestTimes.isReady() ? racingBestTimes.get(selection.course, selection.mirror, selection.car).catch(() => null) : Promise.resolve(null));
         // The sky is checked here: the texture loader has no error path, a missing image would hang the race.
-        const [course, cars, palettes, race, physics, multiplayerGrids, , best] = await Promise.all([
+        const [courseFile, cars, palettes, raceFile, physics, gridsFile, , best] = await Promise.all([
             appBootstrap.fetchJsonAsync(base + 'courses/' + selection.course + '.json'),
             appBootstrap.fetchJsonAsync(base + 'cars.json'),
             appBootstrap.fetchJsonAsync(base + 'palettes.json'),
@@ -73,6 +73,11 @@ class RacingGame {
         if (this._left) {
             return;
         }
+        // Driven the other way: the data reversed from the normal course's (RacingReversedCourse).
+        const reversed = ((selection.reverse === true)
+            ? RacingReversedCourse.of(selection.course, racingCatalog.getCourseIndex(selection.course), courseFile, raceFile, gridsFile)
+            : {course: courseFile, race: raceFile, grids: gridsFile});
+        const {course, race, grids: multiplayerGrids} = reversed;
 
         const multiplayer = this._multiplayer;
         const laps        = ((level !== null) ? level.laps : ((multiplayer) ? racingSettings.getMultiplayerLaps() : racingSettings.getSoloLaps()));

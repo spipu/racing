@@ -12,9 +12,9 @@ Built on the Spipu3D engine and the PWA core of [3d-engine](https://github.com/s
 
 - **Time trial**: alone on the track, on the five courses of the original (Big Forest, Bay Bridge, Acropolis, Highland, Sand Park) and their mirrored versions, with the three cars (Formula, Stock, Prototype) in automatic or manual transmission; from 5 to 50 laps.
 - **True to the original**: models, colours, skies, physics, collisions, cameras and sound effects taken from the ROM, in high definition and at the screen's frame rate.
-- **How a race goes**: pit start with the mechanics at Big Forest, start lights elsewhere; lap times, gaps to the record at the checkpoints, lap messages, wrong way; at the finish, the results (time of each lap, best lap, total time, new records).
+- **How a race goes**: start lights on every course; lap times, gaps to the record at the checkpoints, lap messages, wrong way; at the finish, the results (time of each lap, best lap, total time, new records).
 
-![The pit start at Big Forest, the mechanics at work around the car](doc/screenshot-pit-start.jpg)
+![A pit stop at Big Forest, the mechanics at work around the car](doc/screenshot-pit-stop.jpg)
 
 - **Damage and pits**: a head-on crash at full speed damages the car; at Big Forest, Acropolis and Highland, a pit stop repairs it, with the mechanics animated.
 - **Multiplayer**: up to 8 players, their devices paired by QR code over WebRTC, with no game server; the host chooses the course, the car and the transmission, the others join in the lobby before the start. Each car in the colour of its player, the nicknames above the other cars, the cars colliding as in the original's 2 players mode; any pause freezes the race for everyone. Once the first player finishes, the others have 30 seconds; then the standings, and the host chooses what comes next, the session going on from one race to the next.
@@ -93,6 +93,14 @@ node bench/compareCars.js --ranked                      # the contacts in the or
 - `comparePhysics.js` — chains `RacingCarPhysics` tick by tick from the first state of the trace: each field that differs from the original game is reported, then set back to the trace; every scenario must come out `identical`. The `--continuous` mode lets `RacingCarContinuousPhysics` run freely and measures the gap in path (metres) and speed (%); it fails beyond 1.5 m or 2 %. The `views` and `views_3button` scenarios serve the camera transitions: they are compared only when named; the races recorded from their loading belong to `compareRace.js`.
 - `compareRace.js` — replays a whole race (start, laps, checkpoints, pit stop, finish) and compares tick by tick what the player sees and hears: start signs, lights, mechanics, messages, checkpoint gaps, pit stop, blinds, race sounds, lap times and the arrival of the results. The recorded races cover the five courses and a race with a pit stop; all must come out `identical`.
 - `compareCars.js` — replays both cars of the 2 players VS mode and their contacts (pushed apart, speeds exchanged with a shock, a hit far faster than the other car): every tick must come out `identical` to the original game. With `--rate`, the variable step physics runs each tick of both cars, then the contact test, and the gap to the exact physics is measured.
+
+## Courses driven the other way
+
+```bash
+node bench/reverseCourses.js         # every course normal and reversed: start places, laps driven by the autopilot
+```
+
+A reversed course is built at load from the normal one's data. The bench checks, for each course in both directions, that every start place has its wheels on the road and faces it, and that the car driven by the autopilot from its solo place runs its laps, each through the two checkpoints in order, never the wrong way, a reversed lap within 5 % of the normal one.
 
 ## Pit crew models
 
