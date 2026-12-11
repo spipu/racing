@@ -22,13 +22,13 @@ class AbstractRacingMenuScreen extends AppMenuAbstractScreen {
      * right. A variant button shows its variant at once; the one shown is marked active.
      *
      * @param {HTMLElement}                panel
-     * @param {function(Object): void}     onVariant receives an entry of RacingMenuNavigator.COURSE_VARIANTS
+     * @param {function(Object): void}     onVariant receives an entry of RacingCourseVariants.ALL
      * @returns {function(Object): void}   marks the button of the given variant active
      */
     _addVariantRow(panel, onVariant) {
         const actions  = this._addElement('div', 'app-menu-actions app-menu-actions-split', panel);
         const group    = this._addElement('div', 'app-menu-actions', actions);
-        const variants = RacingMenuNavigator.COURSE_VARIANTS;
+        const variants = RacingCourseVariants.ALL;
         const buttons  = variants.map((variant) => {
             const button = this._addButton(appTranslator.get(variant.labelCode), () => onVariant(variant), group);
             button.classList.add('app-menu-tab');

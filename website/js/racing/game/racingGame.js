@@ -354,7 +354,7 @@ class RacingGame {
 
     // The course in its variant, finished, then the car and its gearbox as the pause names them.
     _resultsTitle() {
-        const course = RacingMenuNavigator.courseLabel(racingCatalog.getCourse(this._selection.course).name, this._selection.mirror);
+        const course = RacingCourseVariants.label(racingCatalog.getCourse(this._selection.course).name, this._selection.mirror);
 
         return {
             title:    appTranslator.get('race.results.title', {course: course}),
@@ -383,7 +383,7 @@ class RacingGame {
     }
 
     _pauseHeader() {
-        const variant = RacingMenuNavigator.courseVariant(this._selection.mirror);
+        const variant = RacingCourseVariants.of(this._selection.mirror);
 
         return {
             title:     racingCatalog.getCourse(this._selection.course).name,

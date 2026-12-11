@@ -226,12 +226,14 @@ class RacingCarView {
         return this;
     }
 
-    // The +$8E that gives this +$90 at this speed, $9688 turned back: +$90 = s + s x ($497 - +$06) / $497, s = +$8E >> 4.
+    // The +$8E that gives this +$90 at this speed, $9688 turned back: +$90 = s + s x ($497 - +$06) / $497, s = +$8E >> 4;
+    // within full lock, which the driven turn passes at speed.
     static _steerFor(turnRate, displaySpeed) {
         const speed = ((Math.max(0, displaySpeed) * RacingCarView.DISPLAY_SPEED_SCALE) / RacingCarPhysics.DISPLAY_FACTOR);
-        const share = (2 - (speed / RacingCarPhysics.YAW_SPEED));
+        const share = (1 + ((RacingCarPhysics.YAW_SPEED - speed) / RacingCarPhysics.YAW_SPEED));
+        const steer = ((turnRate / share) * RacingCarView.STEER_TO_TURN);
 
-        return ((turnRate / share) * RacingCarView.STEER_TO_TURN);
+        return Math.max(-RacingCarView.STEER_FULL_LOCK, Math.min(RacingCarView.STEER_FULL_LOCK, steer));
     }
 
     // The +$90 the driver's steering would give for the turn of the car since the last frame, $9688 turned back at its
@@ -415,6 +417,7 @@ RacingCarView.YAW_HEADING_SHARE = 1.5;
 // +$04 = (+$06 x $48) >> 8; the turn rate takes the steering >> 4.
 RacingCarView.DISPLAY_SPEED_SCALE = 256;
 RacingCarView.STEER_TO_TURN       = 16;
+RacingCarView.STEER_FULL_LOCK     = (RacingCarPhysics.STEER_SPEED_MAX << 8);
 // The wheels join the driven turn halfway each tick, as the steering wheel does.
 RacingCarView.DRIVEN_TURN_KEPT  = 0.5;
 // A left wheel is the right one turned half round the vertical.

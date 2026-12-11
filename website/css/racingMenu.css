@@ -573,7 +573,7 @@
     background: linear-gradient(160deg, rgba(21, 34, 77, 0.92), rgba(10, 17, 42, 0.92));
 }
 
-/* The line under the title (the car and its gearbox) closes the header in its place. */
+/* The car and its gearbox right under the title, centred like it; the header's gap below them. */
 .racing-results .app-menu-modal-title {
     margin-bottom: 0;
 }

@@ -1,5 +1,5 @@
 {
-    "version": "v1.0306",
+    "version": "v1.0312",
     "files": {
         "assets": [
             "/assets/virtual_racing/catalog.json",
@@ -242,6 +242,7 @@
             "/js/racing/racingSettings.js",
             "/js/racing/racingTranslations.js",
             "/js/racing/racingCatalog.js",
+            "/js/racing/racingCourseVariants.js",
             "/js/racing/racingPalette.js",
             "/js/racing/racingCarColors.js",
             "/js/racing/net/racingNetProtocol.js",

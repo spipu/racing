@@ -60,7 +60,7 @@ class RacingPauseModal extends AppMenuAbstractListModal {
     show(headerProvider) {
         this._headerProvider = headerProvider ?? this._headerProvider;
 
-        const header   = this._headerProvider();
+        const header               = this._headerProvider();
         const {subtitleEl, listEl} = this._openSimpleShell(header.title, header.subtitles[0]);
         for (const subtitle of header.subtitles.slice(1)) {
             AppMenuDom.addText(subtitleEl.parentElement, 'app-menu-header-subtitle', subtitle);

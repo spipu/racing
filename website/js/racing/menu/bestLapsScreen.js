@@ -35,7 +35,7 @@ class BestLapsScreen extends AbstractRacingMenuScreen {
 
         this._listEl      = listEl;
         this._markVariant = this._addVariantRow(panel, (variant) => this._showVariant(variant));
-        this._showVariant(RacingMenuNavigator.COURSE_VARIANTS[0]);
+        this._showVariant(RacingCourseVariants.ALL[0]);
     }
 
     _onBack() {

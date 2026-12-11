@@ -19,7 +19,7 @@ class CourseScreen extends AbstractRacingMenuScreen {
 
         this._listEl      = listEl;
         this._markVariant = this._addVariantRow(panel, (variant) => this._showVariant(variant));
-        this._showVariant(RacingMenuNavigator.COURSE_VARIANTS[0]);
+        this._showVariant(RacingCourseVariants.ALL[0]);
     }
 
     _onBack() {
@@ -29,6 +29,7 @@ class CourseScreen extends AbstractRacingMenuScreen {
     // The courses of the variant, on the entry selected before; the focus stays on a bottom button that has it.
     _showVariant(variant) {
         const selected = Math.max(0, this._nav.getSelectedIndex());
+
         this._clearList(this._listEl);
         for (const course of racingCatalog.getCourses()) {
             this._addListItem(this._listEl, course.name, () => {
