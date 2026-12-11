@@ -130,7 +130,7 @@ class GalleryScreen extends AbstractRacingMenuScreen {
 
 GalleryScreen.KEY_LEFT     = 'ArrowLeft';
 GalleryScreen.KEY_RIGHT    = 'ArrowRight';
-// A locked entry (an item of the gallery, the gallery itself before its first item).
+// A locked item of the gallery.
 GalleryScreen.LOCKED_CLASS = 'racing-menu-locked';
 // The notice of a locked item, shown.
 GalleryScreen.SHOWN_CLASS  = 'racing-gallery-locked-shown';

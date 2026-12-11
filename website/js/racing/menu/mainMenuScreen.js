@@ -1,6 +1,6 @@
 /**
  * Main menu, the screen the application starts on: the logo over a simple
- * menu (the gallery greyed until an item is unlocked), the help in the corner.
+ * menu, the help in the corner.
  */
 class MainMenuScreen extends AbstractRacingMenuScreen {
     _build() {
@@ -17,7 +17,9 @@ class MainMenuScreen extends AbstractRacingMenuScreen {
         this._addListItem(listEl, appTranslator.get('menu.multiplayer'), () => {
             this._navigator.openMultiplayer();
         });
-        this._addGalleryItem(listEl);
+        this._addListItem(listEl, appTranslator.get('menu.gallery'), () => {
+            this._navigator.openGallery();
+        });
         this._addListItem(listEl, appTranslator.get('menu.options'), () => {
             this._openModal(new RacingOptionsModal(this._display)).show();
         });
@@ -26,15 +28,6 @@ class MainMenuScreen extends AbstractRacingMenuScreen {
         }}]);
 
         this._nav.selectFirst();
-    }
-
-    // Greyed and out of the navigation until an item is unlocked.
-    _addGalleryItem(listEl) {
-        if (racingProgress.hasGalleryItem()) {
-            this._addListItem(listEl, appTranslator.get('menu.gallery'), () => this._navigator.openGallery());
-            return;
-        }
-        AppMenuDom.addListItem(listEl, appTranslator.get('menu.gallery')).classList.add(GalleryScreen.LOCKED_CLASS);
     }
 
     _addLogo(titleEl) {

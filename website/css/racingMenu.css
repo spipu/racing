@@ -396,7 +396,7 @@
     background: repeating-conic-gradient(#FFF 0 25%, transparent 0 50%) 0 0 / 0.7em 0.7em;
 }
 
-/* An entry not available yet: the gallery before its first item, a locked item of the gallery. */
+/* A locked item of the gallery. */
 .app-menu-item.racing-menu-locked {
     cursor: default;
 }

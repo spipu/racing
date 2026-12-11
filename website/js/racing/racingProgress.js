@@ -73,13 +73,6 @@ class RacingProgress {
     }
 
     /**
-     * @returns {boolean} an item of the gallery is unlocked
-     */
-    hasGalleryItem() {
-        return this.galleryItems().some((item) => this.isGalleryUnlocked(item));
-    }
-
-    /**
      * @param {{mirror: boolean, reverse: boolean}} variant
      * @returns {{mirror: boolean, reverse: boolean}|null} the variant to finish a race in to unlock it, null if open
      */
