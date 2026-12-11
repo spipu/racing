@@ -1,5 +1,5 @@
 {
-    "version": "v1.0321",
+    "version": "v1.0329",
     "files": {
         "assets": [
             "/assets/virtual_racing/catalog.json",
@@ -249,6 +249,7 @@
             "/js/racing/net/racingNetSubSession.js",
             "/js/racing/racingHostedSession.js",
             "/js/racing/racingBestTimes.js",
+            "/js/racing/racingProgress.js",
             "/js/racing/racingTime.js",
             "/js/racing/racingSound.js",
             "/js/racing/racingEngineSound.js",

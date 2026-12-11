@@ -18,8 +18,18 @@ class AbstractRacingMenuScreen extends AppMenuAbstractScreen {
     }
 
     /**
+     * @param {{name: string}} course
+     * @param {object}         variant - an entry of RacingCourseVariants.ALL, locked for the course
+     * @returns {string} how to unlock it: "Finish Big Forest in Normal"
+     */
+    static lockHint(course, variant) {
+        return appTranslator.get('course.locked', {course: course.name, variant: appTranslator.get(RacingProgress.neededVariant(variant).labelCode)});
+    }
+
+    /**
      * The bottom row of a screen listing the base courses: one button per course variant on the left, Back on the
-     * right. A variant button shows its variant at once; the one shown is marked active.
+     * right. A variant button shows its variant at once, unlocked or not (its locked courses say how to unlock them);
+     * the one shown is marked active.
      *
      * @param {HTMLElement}                panel
      * @param {function(Object): void}     onVariant receives an entry of RacingCourseVariants.ALL

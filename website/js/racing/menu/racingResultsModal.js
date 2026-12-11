@@ -36,7 +36,8 @@ class RacingResultsModal extends AppMenuAbstractListModal {
     }
 
     /**
-     * @param {{title: string, subtitle: string}} header - the title, and the line under it
+     * @param {{title: string, subtitle: string, unlocked: (string|null)}} header - the title, the line under it, what the
+     *        race unlocked (a line under the table, none when null)
      * @param {{raceMs: number, lapsMs: number[]}} result
      * @param {{newLap: boolean, newRace: boolean}} records
      */
@@ -51,6 +52,9 @@ class RacingResultsModal extends AppMenuAbstractListModal {
             this._addRow(table, appTranslator.get('race.results.lap', {lap: (i + 1)}), lapMs, mark, (lapMs === best), (records.newLap && (lapMs === best)));
         });
         this._addRow(table, appTranslator.get('race.results.total'), result.raceMs, '', true, records.newRace);
+        if (header.unlocked !== null) {
+            AppMenuDom.addText(modal, 'racing-results-unlocked', header.unlocked);
+        }
 
         const listEl = AppMenuDom.addElement(modal, 'div', 'app-menu-list app-menu-list-simple');
         this._nav.addItemIn(listEl, appTranslator.get('race.results.restart'), () => this._onRestart());

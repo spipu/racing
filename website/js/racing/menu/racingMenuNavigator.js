@@ -31,6 +31,7 @@ class RacingMenuNavigator {
         const storage = this._database.open()
             .then(() => racingSettings.init(this._database))
             .then(() => racingBestTimes.init(this._database))
+            .then(() => racingProgress.init(this._database))
             .then(() => true, (error) => {
                 console.warn('RacingMenuNavigator - storage unavailable: ' + error.message);
                 return false;

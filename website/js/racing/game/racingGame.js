@@ -268,14 +268,17 @@ class RacingGame {
     _finish(result) {
         this._presentation.showResults();
         this._controls.setVirtualPadVisible(false);
-        const saved = ((result.classified !== false) ? this._saveRecord(null, result.raceMs, null) : Promise.resolve({newLap: false, newRace: false}));
+        const classified = (result.classified !== false);
+        const saved      = ((classified) ? this._saveRecord(null, result.raceMs, null) : Promise.resolve({newLap: false, newRace: false}));
+        const unlocked   = ((classified) ? this._finished() : Promise.resolve([]));
         // The best lap was saved when it was done: the records shown are those of the race.
-        saved.then((records) => {
+        Promise.all([saved, unlocked]).then(([records, opened]) => {
             if (!this._running) {
                 return;
             }
+            const header = {...this._resultsTitle(), unlocked: RacingGame._unlockedText(opened)};
             if (this._multiplayer) {
-                this._showStandings();
+                this._showStandings(header);
                 return;
             }
             this._resultsDisplay = new AppMenuDisplay('screen').init(true);
@@ -286,18 +289,38 @@ class RacingGame {
                     this._navigator.endRaceToCourses();
                 })
                 .setOnQuit(() => this.quit())
-                .show(this._resultsTitle(), result, {newLap: result.newRecord, newRace: records.newRace});
+                .show(header, result, {newLap: result.newRecord, newRace: records.newRace});
         });
     }
 
+    // The race finished, kept in the progress of this device: the variants it unlocked (none on a storage error).
+    _finished() {
+        const selection = this._selection;
+
+        return racingProgress.finish(selection.course, selection.mirror, (selection.reverse === true), selection.car).catch((error) => {
+            console.warn('RacingGame - progress not saved: ' + error.message);
+            return [];
+        });
+    }
+
+    // "Unlocked: Bay Bridge - Mirrored, ..." or null.
+    static _unlockedText(opened) {
+        if (opened.length === 0) {
+            return null;
+        }
+        const names = opened.map((entry) => RacingCourseVariants.label(racingCatalog.getCourse(entry.course).name, entry.variant.mirror, entry.variant.reverse));
+
+        return appTranslator.get('race.results.unlocked', {items: new Intl.ListFormat(appTranslator.getLocale(), {type: 'conjunction'}).format(names)});
+    }
+
     // The main presses on once the race is over; a sub waits for it.
-    _showStandings() {
+    _showStandings(header) {
         this._resultsDisplay = new AppMenuDisplay('screen').init(true);
         this._results = new RacingStandingsModal(this._resultsDisplay);
         if (this._role.restartsRace()) {
             this._results.setActions(() => this._restart(), () => this._toCourses(), () => this.quit());
         }
-        this._results.show(this._resultsTitle(), () => this._standings());
+        this._results.show(header, () => this._standings());
     }
 
     // The standings as the modal shows them, from what every device has: the races, the end of the race, the lobby.

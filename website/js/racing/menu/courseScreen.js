@@ -1,6 +1,7 @@
 /**
  * Choice of the course: the base courses, in the variant chosen by the bottom
- * buttons (Normal on opening).
+ * buttons (Normal on opening); a course not unlocked in that variant stays in
+ * the list, greyed and inactive, with how to unlock it (RacingProgress).
  */
 class CourseScreen extends AbstractRacingMenuScreen {
     /**
@@ -32,6 +33,12 @@ class CourseScreen extends AbstractRacingMenuScreen {
 
         this._clearList(this._listEl);
         for (const course of racingCatalog.getCourses()) {
+            if (!racingProgress.isUnlocked(course.code, variant)) {
+                const item = this._addListItem(this._listEl, course.name, () => {});
+                item.classList.add('racing-course-locked');
+                this._addListItemInfos(item, AbstractRacingMenuScreen.lockHint(course, variant));
+                continue;
+            }
             this._addListItem(this._listEl, course.name, () => {
                 this._navigator.openCars({course: course.code, mirror: variant.mirror, reverse: variant.reverse});
             });

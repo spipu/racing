@@ -5,7 +5,8 @@
  * decision): the crosses are the entries of the navigation (keyboard, gamepad),
  * and a click, a tap or the mouse on a row only selects its cross: the row is
  * highlighted, nothing is cleared. Every best time is cleared from the Race tab
- * of the options.
+ * of the options. A course not unlocked in the variant is greyed, without a
+ * cross (RacingProgress).
  */
 class BestLapsScreen extends AbstractRacingMenuScreen {
     /**
@@ -50,21 +51,28 @@ class BestLapsScreen extends AbstractRacingMenuScreen {
 
         this._variant = variant;
         this._clearList(this._listEl);
-        racingCatalog.getCourses().forEach((course, crossIndex) => {
+        let crosses = 0;
+        for (const course of racingCatalog.getCourses()) {
             const row = AppMenuDom.addElement(this._listEl, 'div', 'app-menu-item racing-best-laps-row');
             AppMenuDom.addText(row, 'app-menu-item-label racing-best-laps-course', course.name);
             for (const car of cars) {
                 cells.set(BestLapsScreen._key(course.code, car.code), AppMenuDom.addText(row, 'racing-best-laps-time', RacingTime.NONE));
             }
-            const reset = AppMenuDom.addDeleteButton(row, appTranslator.get('records.resetCourse'), () => this._confirmClear(course));
+            if (!racingProgress.isUnlocked(course.code, variant)) {
+                row.classList.add('app-menu-item-disabled');
+                AppMenuDom.addText(row, 'racing-best-laps-reset', '');
+                continue;
+            }
+            const crossIndex = crosses++;
+            const reset      = AppMenuDom.addDeleteButton(row, appTranslator.get('records.resetCourse'), () => this._confirmClear(course));
             reset.classList.add('racing-best-laps-reset');
             this._nav.addButtonItem(reset);
             // The cross stops its own click: a click on the row is the rest of it, which only selects.
             row.addEventListener('click', () => this._nav.selectIndex(crossIndex));
             row.addEventListener('mousemove', () => this._nav.selectIndex(crossIndex));
-        });
+        }
         this._markVariant(variant);
-        this._nav.restoreIndex(selected);
+        this._nav.restoreIndex(Math.min(selected, Math.max(0, (crosses - 1))));
         this._fill(cells, variant);
     }
 

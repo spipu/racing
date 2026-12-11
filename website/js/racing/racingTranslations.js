@@ -122,6 +122,24 @@ class RacingTranslations {
                 it: 'Cancella tutti i tempi migliori',
                 es: 'Borrar todos los mejores tiempos'
             },
+            'records.clearProgress': {
+                fr: 'Effacer la progression',
+                en: 'Clear the progress',
+                it: 'Cancella i progressi',
+                es: 'Borrar el progreso'
+            },
+            'records.clearProgressConfirm': {
+                fr: 'Effacer la progression ?',
+                en: 'Clear the progress?',
+                it: 'Cancellare i progressi?',
+                es: '¿Borrar el progreso?'
+            },
+            'records.clearProgressDetail': {
+                fr: 'Les variantes Miroir, Reverse et Reverse + Miroir se reverrouillent ; les meilleurs temps restent.',
+                en: 'The Mirrored, Reverse and Reverse + Mirrored variants lock again; the best times stay.',
+                it: 'Le varianti Specchiato, Reverse e Reverse + Specchiato si bloccano di nuovo; i tempi migliori restano.',
+                es: 'Las variantes Espejo, Reverse y Reverse + Espejo se bloquean de nuevo; los mejores tiempos se quedan.'
+            },
             'records.clearAllConfirm': {
                 fr: 'Effacer tous les meilleurs temps enregistrés ?',
                 en: 'Clear every saved best time?',
@@ -199,6 +217,12 @@ class RacingTranslations {
                 en: 'Reverse + Mirrored',
                 it: 'Reverse + Specchiato',
                 es: 'Reverse + Espejo'
+            },
+            'course.locked': {
+                fr: 'Terminez {course} en {variant}',
+                en: 'Finish {course} in {variant}',
+                it: 'Termina {course} in {variant}',
+                es: 'Termina {course} en {variant}'
             },
             'course.withVariant': {
                 fr: '{course} - {variant}',
@@ -673,6 +697,12 @@ class RacingTranslations {
                 it: '{course} - Finito!',
                 es: '{course} - ¡Terminado!'
             },
+            'race.results.unlocked': {
+                fr: 'Débloqué : {items}',
+                en: 'Unlocked: {items}',
+                it: 'Sbloccato: {items}',
+                es: 'Desbloqueado: {items}'
+            },
             'race.results.lap': {
                 fr: 'Tour {lap}',
                 en: 'Lap {lap}',
@@ -729,10 +759,10 @@ class RacingTranslations {
                 es: 'La carrera'
             },
             'help.race.solo': {
-                fr: 'Vous roulez seul sur le circuit, contre le chronomètre : choisissez un circuit et sa variante (normal, miroir, reverse, reverse + miroir), puis une voiture et sa boîte de vitesses.',
-                en: 'You drive alone on the course, against the clock: choose a course and its variant (normal, mirrored, reverse, reverse + mirrored), then a car and its transmission.',
-                it: 'Corri da solo sul circuito, contro il cronometro: scegli un circuito e la sua variante (normale, specchiato, reverse, reverse + specchiato), poi una vettura e il suo cambio.',
-                es: 'Corres solo en el circuito, contra el reloj: elige un circuito y su variante (normal, espejo, reverse, reverse + espejo), luego un coche y su caja de cambios.'
+                fr: 'Vous roulez seul sur le circuit, contre le chronomètre : choisissez un circuit et sa variante (normal, miroir, reverse, reverse + miroir), puis une voiture et sa boîte de vitesses. Le miroir d\'un circuit s\'ouvre quand on y a terminé une course en normal, le reverse et le reverse + miroir quand on y en a terminé une en miroir.',
+                en: 'You drive alone on the course, against the clock: choose a course and its variant (normal, mirrored, reverse, reverse + mirrored), then a car and its transmission. A course\'s mirrored variant opens once a race is finished on it in normal, its reverse and reverse + mirrored once one is finished in mirrored.',
+                it: 'Corri da solo sul circuito, contro il cronometro: scegli un circuito e la sua variante (normale, specchiato, reverse, reverse + specchiato), poi una vettura e il suo cambio. Lo specchiato di un circuito si apre dopo una gara finita in normale, il reverse e il reverse + specchiato dopo una gara finita in specchiato.',
+                es: 'Corres solo en el circuito, contra el reloj: elige un circuito y su variante (normal, espejo, reverse, reverse + espejo), luego un coche y su caja de cambios. El espejo de un circuito se abre al terminar en él una carrera en normal; el reverse y el reverse + espejo, al terminar una en espejo.'
             },
             'help.race.laps': {
                 fr: 'Le nombre de tours se règle dans Options > Course (5 par défaut).',

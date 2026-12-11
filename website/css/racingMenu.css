@@ -41,6 +41,7 @@
 .app-menu-fact-label,
 .app-menu-pairing-step-number,
 .racing-results-row,
+.racing-results-unlocked,
 .racing-standings-row,
 .racing-best-laps-header {
     font-family: "Oswald", "Arial Narrow", sans-serif;
@@ -57,6 +58,7 @@
 .app-menu-modal-title,
 .app-menu-modal-heading,
 .racing-results-row,
+.racing-results-unlocked,
 .racing-standings-row,
 .racing-best-laps-header {
     transform: var(--racing-lean);
@@ -394,6 +396,19 @@
     background: repeating-conic-gradient(#FFF 0 25%, transparent 0 50%) 0 0 / 0.7em 0.7em;
 }
 
+/* A course not unlocked in the variant: its name greyed, how to unlock it readable. */
+.racing-course-locked {
+    cursor: default;
+}
+
+.racing-course-locked .app-menu-item-label {
+    opacity: 0.4;
+}
+
+.racing-course-locked:not(.app-menu-item-selected) .app-menu-item-infos {
+    color: rgba(255, 255, 255, 0.8);
+}
+
 /* --- Tabs --- */
 .app-menu-button.app-menu-tab {
     background: transparent;
@@ -610,6 +625,15 @@
 .racing-results-time {
     font-variant-numeric: tabular-nums;
     color: #FFF;
+}
+
+/* What the race unlocked, under the table, as the rows and in the colour of a new record. */
+.racing-results-unlocked {
+    margin-bottom: 1em;
+    color: var(--racing-accent);
+    font-size: 1.1em;
+    letter-spacing: 0.06em;
+    text-align: center;
 }
 
 .racing-results-mark {

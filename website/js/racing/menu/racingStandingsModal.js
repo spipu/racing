@@ -36,7 +36,8 @@ class RacingStandingsModal extends AppMenuAbstractListModal {
     }
 
     /**
-     * @param {{title: string, subtitle: string}} header - the title, and the line under it
+     * @param {{title: string, subtitle: string, unlocked: (string|null)}} header - the title, the line under it, what the
+     *        race unlocked (a line under the table, none when null)
      * @param {function} source - () => {rows: {place, nickname, color, status, raceMs, bestLapMs, laps, own}[], over: boolean}
      */
     show(header, source) {
@@ -45,6 +46,9 @@ class RacingStandingsModal extends AppMenuAbstractListModal {
         AppMenuDom.addText(modal, 'app-menu-header-subtitle', header.subtitle);
 
         this._tableEl  = AppMenuDom.addElement(modal, 'div', 'racing-standings-table');
+        if (header.unlocked !== null) {
+            AppMenuDom.addText(modal, 'racing-results-unlocked', header.unlocked);
+        }
         this._statusEl = AppMenuDom.addElement(modal, 'div', 'app-menu-status');
         this._listEl   = AppMenuDom.addElement(modal, 'div', 'app-menu-list app-menu-list-simple');
         this._nav.attach();
