@@ -1,7 +1,7 @@
 /**
  * Pause modal, shown by the race over its own frozen frame (modelled on
- * doom_js's MenuPauseModal): a simple menu headed by the course, the car
- * under it, navigable entries:
+ * doom_js's MenuPauseModal): a simple menu headed by the course, its variant
+ * and the car on the lines under it, navigable entries:
  * back to the race, restart the race (not on a device that follows the main's
  * race), multiplayer (in a session the device hosts), options, leave the race
  * (stopping the session the device hosts, leaving the one it follows); no
@@ -54,13 +54,17 @@ class RacingPauseModal extends AppMenuAbstractListModal {
     }
 
     /**
-     * @param {function} headerProvider returns the (translated) header {title, subtitle}, read again when the options close
+     * @param {function} headerProvider returns the (translated) header {title, subtitles}, one line per subtitle, read
+     *                                  again when the options close
      */
     show(headerProvider) {
         this._headerProvider = headerProvider ?? this._headerProvider;
 
         const header   = this._headerProvider();
-        const {listEl} = this._openSimpleShell(header.title, header.subtitle);
+        const {subtitleEl, listEl} = this._openSimpleShell(header.title, header.subtitles[0]);
+        for (const subtitle of header.subtitles.slice(1)) {
+            AppMenuDom.addText(subtitleEl.parentElement, 'app-menu-header-subtitle', subtitle);
+        }
         this._nav.addItemIn(listEl, appTranslator.get('race.pause.resume'), () => this._onResume());
         if (this._onRestart !== null) {
             this._nav.addItemIn(listEl, appTranslator.get('race.pause.restart'), () => this._confirmRestart());

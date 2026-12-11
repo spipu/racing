@@ -36,12 +36,14 @@ class RacingStandingsModal extends AppMenuAbstractListModal {
     }
 
     /**
-     * @param {string}   title
+     * @param {{title: string, subtitle: string}} header - the title, and the line under it
      * @param {function} source - () => {rows: {place, nickname, color, status, raceMs, bestLapMs, laps, own}[], over: boolean}
      */
-    show(title, source) {
+    show(header, source) {
         this._source = source;
-        const {modal} = this._createShell(title, 'app-menu-modal app-menu-modal-wide racing-results', 'app-menu-modal-message app-menu-modal-title');
+        const {modal} = this._createShell(header.title, 'app-menu-modal app-menu-modal-wide racing-results', 'app-menu-modal-message app-menu-modal-title');
+        AppMenuDom.addText(modal, 'app-menu-header-subtitle', header.subtitle);
+
         this._tableEl  = AppMenuDom.addElement(modal, 'div', 'racing-standings-table');
         this._statusEl = AppMenuDom.addElement(modal, 'div', 'app-menu-status');
         this._listEl   = AppMenuDom.addElement(modal, 'div', 'app-menu-list app-menu-list-simple');

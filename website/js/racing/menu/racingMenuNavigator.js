@@ -207,6 +207,30 @@ class RacingMenuNavigator {
         return this;
     }
 
+    /**
+     * @param {boolean} mirror
+     * @returns {{labelCode: string, mirror: boolean}} the entry of COURSE_VARIANTS of a selection
+     */
+    static courseVariant(mirror) {
+        return RacingMenuNavigator.COURSE_VARIANTS.find((variant) => (variant.mirror === mirror));
+    }
+
+    /**
+     * The name of a course in its variant, built from the variant's label; the first variant (Normal) adds nothing.
+     *
+     * @param {string}  courseName
+     * @param {boolean} mirror
+     * @returns {string}
+     */
+    static courseLabel(courseName, mirror) {
+        const variant = RacingMenuNavigator.courseVariant(mirror);
+        if (variant === RacingMenuNavigator.COURSE_VARIANTS[0]) {
+            return courseName;
+        }
+
+        return appTranslator.get('course.withVariant', {course: courseName, variant: appTranslator.get(variant.labelCode)});
+    }
+
     // null leaves the menus without a screen (a race).
     _switchTo(screen) {
         if (this._currentScreen !== null) {
@@ -222,3 +246,9 @@ class RacingMenuNavigator {
 RacingMenuNavigator.BRAND             = 'Spipu-Racing';
 RacingMenuNavigator.GEARBOX_AUTOMATIC = 'automatic';
 RacingMenuNavigator.GEARBOX_MANUAL    = 'manual';
+
+// The variants of a course, one bottom button each on the course and best laps screens, the first shown on opening.
+RacingMenuNavigator.COURSE_VARIANTS = [
+    {labelCode: 'course.variant.normal', mirror: false},
+    {labelCode: 'course.variant.mirror', mirror: true}
+];

@@ -1,7 +1,8 @@
 /**
  * Options modal of the menus: show() opens the tabs (display, race, sound,
  * multiplayer outside a race, controls) with the reset button, showHelp()
- * opens the standalone help page. Adds to AppMenuSettingsModal the Controls
+ * opens the standalone help page. Adds to AppMenuSettingsModal the clearing of
+ * every best time at the end of the Race tab, outside a race, and the Controls
  * tab (device choice, then the settings of the device in use; their key,
  * button and axis captures are the socle's).
  */
@@ -39,7 +40,7 @@ class RacingOptionsModal extends AppMenuSettingsModal {
     show() {
         const tabs = [
             this._settingsTab('options.display', 'display.'),
-            this._settingsTab('options.race', 'race.'),
+            {titleCode: 'options.race', builder: () => this._buildRace()},
             this._settingsTab('options.sound', 'sound.')
         ];
         if (!this._inGame) {
@@ -64,6 +65,26 @@ class RacingOptionsModal extends AppMenuSettingsModal {
     _settingsTab(titleCode, prefix) {
         return {titleCode: titleCode, builder: () => this._buildSettingsList(racingSettings.getDefinitions(prefix)
             .filter((definition) => (!this._rendererLocked || (definition.key !== RacingOptionsModal.RENDERER_KEY))))};
+    }
+
+    // The race settings, then outside a race the clearing of every best time: a race keeps the record it loaded.
+    _buildRace() {
+        const list = this._addList();
+        for (const definition of racingSettings.getDefinitions('race.')) {
+            this._addSettingItem(list, definition);
+        }
+        if (!this._inGame && racingBestTimes.isReady()) {
+            this._nav.addItemIn(list, appTranslator.get('records.clearAll'), () => this._confirmClearBestTimes());
+        }
+        this._nav.selectFirst();
+    }
+
+    _confirmClearBestTimes() {
+        this._confirm(appTranslator.get('records.clearAllConfirm'), () => {
+            racingBestTimes.clearAll().catch((error) => {
+                new AppMenuModal(this._display).showError(appTranslator.get('records.failed'), error.message);
+            });
+        }, null, null, true, appTranslator.get('records.resetDetail'));
     }
 
     // The device line, then the settings of the device in use; the page follows a gamepad plugged in or out.

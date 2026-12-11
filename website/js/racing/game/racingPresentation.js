@@ -414,10 +414,9 @@ class RacingPresentation {
             .setBackground(...racingCatalog.getCourse(selection.course).skyColor)
             .setLightAmbient(RacingPresentation.AMBIENT)
             .setSky(this._sky(this._skyId));
-        const course = racingCatalog.getCourse(selection.course).name;
         this._hud = new RacingHud(this._engine).bindRace(this._player.getRace(), this._player.getCarState(), {
             car:    selection.car,
-            course: ((selection.mirror) ? appTranslator.get('course.mirror', {course: course}) : course),
+            course: RacingMenuNavigator.courseLabel(racingCatalog.getCourse(selection.course).name, selection.mirror),
             manual: (selection.gearbox === RacingMenuNavigator.GEARBOX_MANUAL),
             map:    this._hudMap
         }).bindPingSource(this._pingSource).bindOutcome(this._outcome).bindRoster(((this._multiplayer) ? this._roster : null));

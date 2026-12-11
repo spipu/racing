@@ -24,7 +24,7 @@ class CarScreen extends AbstractRacingMenuScreen {
 
     _build() {
         const course     = racingCatalog.getCourse(this._choice.course);
-        const courseName = ((this._choice.mirror) ? appTranslator.get('course.mirror', {course: course.name}) : course.name);
+        const courseName = RacingMenuNavigator.courseLabel(course.name, this._choice.mirror);
         const {panel, listEl} = this._buildPanel(appTranslator.get('menu.car', {course: courseName}));
 
         let gearboxEl = null;

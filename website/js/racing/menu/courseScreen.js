@@ -1,24 +1,41 @@
 /**
- * Choice of the course: every course, then every mirrored variant.
+ * Choice of the course: the base courses, in the variant chosen by the bottom
+ * buttons (Normal on opening).
  */
 class CourseScreen extends AbstractRacingMenuScreen {
+    /**
+     * @param {RacingMenuNavigator} navigator
+     * @param {AppMenuDisplay}      display
+     */
+    constructor(navigator, display) {
+        super(navigator, display);
+
+        this._listEl      = null;
+        this._markVariant = null;
+    }
+
     _build() {
         const {panel, listEl} = this._buildPanel(appTranslator.get('menu.course'));
 
-        for (const mirror of [false, true]) {
-            for (const course of racingCatalog.getCourses()) {
-                const label = ((mirror) ? appTranslator.get('course.mirror', {course: course.name}) : course.name);
-                this._addListItem(listEl, label, () => {
-                    this._navigator.openCars({course: course.code, mirror});
-                });
-            }
-        }
-        this._addBackButton(panel);
-
-        this._nav.selectFirst();
+        this._listEl      = listEl;
+        this._markVariant = this._addVariantRow(panel, (variant) => this._showVariant(variant));
+        this._showVariant(RacingMenuNavigator.COURSE_VARIANTS[0]);
     }
 
     _onBack() {
         this._navigator.leaveCourses();
+    }
+
+    // The courses of the variant, on the entry selected before; the focus stays on a bottom button that has it.
+    _showVariant(variant) {
+        const selected = Math.max(0, this._nav.getSelectedIndex());
+        this._clearList(this._listEl);
+        for (const course of racingCatalog.getCourses()) {
+            this._addListItem(this._listEl, course.name, () => {
+                this._navigator.openCars({course: course.code, mirror: variant.mirror});
+            });
+        }
+        this._markVariant(variant);
+        this._nav.restoreIndex(selected);
     }
 }

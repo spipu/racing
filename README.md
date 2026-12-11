@@ -33,7 +33,7 @@ Built on the Spipu3D engine and the PWA core of [3d-engine](https://github.com/s
 
 - **Sound**: the original's sound effects and jingles, the engine computed as the console's FM chip does, its pitch following the revs; with several players, the other cars heard by where they are.
 - **Controls**: keyboard, gamepad or touch controls, chosen automatically or forced, remappable in the options.
-- **Records**: fastest lap and best race kept on the device, by course, version and car, shown and erased in "Best laps".
+- **Records**: fastest lap and best race kept on the device, by course, version and car, shown and erased course by course in "Best laps", all at once in the options.
 - **Menus and help**: pause menu, options in tabs (display, race, sound, multiplayer, controls), a help explaining how a race goes; in English, French, Italian and Spanish.
 - **Installable application**, usable offline.
 

@@ -116,13 +116,13 @@ class RacingTranslations {
                 it: 'Gara in pausa da {nickname}',
                 es: 'Carrera en pausa por {nickname}'
             },
-            'records.resetAll': {
-                fr: 'Tout réinitialiser',
-                en: 'Reset all',
-                it: 'Reimposta tutto',
-                es: 'Restablecer todo'
+            'records.clearAll': {
+                fr: 'Effacer tous les meilleurs temps',
+                en: 'Clear every best time',
+                it: 'Cancella tutti i tempi migliori',
+                es: 'Borrar todos los mejores tiempos'
             },
-            'records.resetAllConfirm': {
+            'records.clearAllConfirm': {
                 fr: 'Effacer tous les meilleurs temps enregistrés ?',
                 en: 'Clear every saved best time?',
                 it: 'Cancellare tutti i migliori tempi salvati?',
@@ -171,16 +171,34 @@ class RacingTranslations {
                 es: 'Elección del circuito'
             },
             'menu.car': {
-                fr: '{course} — Choix de la voiture',
-                en: '{course} — Car select',
-                it: '{course} — Scelta della vettura',
-                es: '{course} — Elección del coche'
+                fr: '{course} - Choix de la voiture',
+                en: '{course} - Car select',
+                it: '{course} - Scelta della vettura',
+                es: '{course} - Elección del coche'
+            },
+            'course.variant.normal': {
+                fr: 'Normal',
+                en: 'Normal',
+                it: 'Normale',
+                es: 'Normal'
+            },
+            'course.variant.mirror': {
+                fr: 'Miroir',
+                en: 'Mirrored',
+                it: 'Specchiato',
+                es: 'Espejo'
+            },
+            'course.withVariant': {
+                fr: '{course} - {variant}',
+                en: '{course} - {variant}',
+                it: '{course} - {variant}',
+                es: '{course} - {variant}'
             },
             'course.mirror': {
-                fr: '{course} — miroir',
-                en: '{course} — mirrored',
-                it: '{course} — specchiato',
-                es: '{course} — espejo'
+                fr: '{course} - miroir',
+                en: '{course} - mirrored',
+                it: '{course} - specchiato',
+                es: '{course} - espejo'
             },
             'car.gearbox': {
                 fr: 'Boîte de vitesses',
@@ -607,6 +625,12 @@ class RacingTranslations {
                 it: 'La gara si è interrotta per un errore.',
                 es: 'La carrera se detuvo por un error.'
             },
+            'race.carGearbox': {
+                fr: '{car} - {gearbox}',
+                en: '{car} - {gearbox}',
+                it: '{car} - {gearbox}',
+                es: '{car} - {gearbox}'
+            },
             'race.pause.resume': {
                 fr: 'Revenir à la course',
                 en: 'Back to the race',
@@ -638,10 +662,10 @@ class RacingTranslations {
                 es: 'Salir de la carrera'
             },
             'race.results.title': {
-                fr: '{course} — {car} — Arrivée',
-                en: '{course} — {car} — Finish',
-                it: '{course} — {car} — Arrivo',
-                es: '{course} — {car} — Llegada'
+                fr: '{course} - Terminé !',
+                en: '{course} - Finished!',
+                it: '{course} - Finito!',
+                es: '{course} - ¡Terminado!'
             },
             'race.results.lap': {
                 fr: 'Tour {lap}',
@@ -747,10 +771,10 @@ class RacingTranslations {
                 es: 'Cada vuelta tiene dos puntos de control, bajo pancartas. Una vez establecido un récord, se muestra la diferencia con él: + en rojo si eres más lento, − en amarillo si eres más rápido.'
             },
             'help.times.records': {
-                fr: 'Les records sont gardés sur cet appareil, par circuit, variante miroir et voiture : le meilleur tour dès qu\'il est bouclé, la meilleure course à l\'arrivée. Ils se consultent et s\'effacent dans Meilleurs tours.',
-                en: 'The records are kept on this device, by course, mirrored version and car: the fastest lap as soon as it is done, the best race at the finish. They are shown and erased in Best laps.',
-                it: 'I record sono conservati su questo dispositivo, per circuito, versione specchiata e vettura: il giro record appena completato, la gara migliore all\'arrivo. Si consultano e si cancellano in Giri migliori.',
-                es: 'Los récords se guardan en este dispositivo, por circuito, versión espejo y coche: la vuelta récord en cuanto se completa, la mejor carrera en la meta. Se consultan y se borran en Mejores vueltas.'
+                fr: 'Les records sont gardés sur cet appareil, par circuit, variante miroir et voiture : le meilleur tour dès qu\'il est bouclé, la meilleure course à l\'arrivée. Ils se consultent et s\'effacent circuit par circuit dans Meilleurs tours, tous à la fois dans Options › Course.',
+                en: 'The records are kept on this device, by course, mirrored version and car: the fastest lap as soon as it is done, the best race at the finish. They are shown and erased course by course in Best laps, all at once in Options › Race.',
+                it: 'I record sono conservati su questo dispositivo, per circuito, versione specchiata e vettura: il giro record appena completato, la gara migliore all\'arrivo. Si consultano e si cancellano circuito per circuito in Giri migliori, tutti insieme in Opzioni › Gara.',
+                es: 'Los récords se guardan en este dispositivo, por circuito, versión espejo y coche: la vuelta récord en cuanto se completa, la mejor carrera en la meta. Se consultan y se borran circuito por circuito en Mejores vueltas, todos a la vez en Opciones › Carrera.'
             },
             'help.driving': {
                 fr: 'Conduite',

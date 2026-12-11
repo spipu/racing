@@ -352,14 +352,21 @@ class RacingGame {
         this._resultsDisplay = null;
     }
 
+    // The course in its variant, finished, then the car and its gearbox as the pause names them.
     _resultsTitle() {
-        const course = racingCatalog.getCourse(this._selection.course).name;
-        const car    = racingCatalog.getCars().find((entry) => (entry.code === this._selection.car)).name;
+        const course = RacingMenuNavigator.courseLabel(racingCatalog.getCourse(this._selection.course).name, this._selection.mirror);
 
-        return appTranslator.get('race.results.title', {
-            course: ((this._selection.mirror) ? appTranslator.get('course.mirror', {course: course}) : course),
-            car:    car
-        });
+        return {
+            title:    appTranslator.get('race.results.title', {course: course}),
+            subtitle: this._carLabel()
+        };
+    }
+
+    // "Formula - Automatic": the car and its gearbox.
+    _carLabel() {
+        const car = racingCatalog.getCars().find((entry) => (entry.code === this._selection.car)).name;
+
+        return appTranslator.get('race.carGearbox', {car: car, gearbox: appTranslator.get('value.gearbox.' + this._selection.gearbox)});
     }
 
     _closePause() {
@@ -376,11 +383,14 @@ class RacingGame {
     }
 
     _pauseHeader() {
-        const course = racingCatalog.getCourse(this._selection.course).name;
+        const variant = RacingMenuNavigator.courseVariant(this._selection.mirror);
 
         return {
-            title:    ((this._selection.mirror) ? appTranslator.get('course.mirror', {course: course}) : course),
-            subtitle: racingCatalog.getCars().find((entry) => (entry.code === this._selection.car)).name
+            title:     racingCatalog.getCourse(this._selection.course).name,
+            subtitles: [
+                appTranslator.get(variant.labelCode),
+                this._carLabel()
+            ]
         };
     }
 

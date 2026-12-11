@@ -36,14 +36,16 @@ class RacingResultsModal extends AppMenuAbstractListModal {
     }
 
     /**
-     * @param {string} title
+     * @param {{title: string, subtitle: string}} header - the title, and the line under it
      * @param {{raceMs: number, lapsMs: number[]}} result
      * @param {{newLap: boolean, newRace: boolean}} records
      */
-    show(title, result, records) {
-        const {modal} = this._createShell(title, 'app-menu-modal app-menu-modal-wide racing-results', 'app-menu-modal-message app-menu-modal-title');
-        const table   = AppMenuDom.addElement(modal, 'div', 'racing-results-table');
-        const best    = Math.min(...result.lapsMs);
+    show(header, result, records) {
+        const {modal} = this._createShell(header.title, 'app-menu-modal app-menu-modal-wide racing-results', 'app-menu-modal-message app-menu-modal-title');
+        AppMenuDom.addText(modal, 'app-menu-header-subtitle', header.subtitle);
+
+        const table = AppMenuDom.addElement(modal, 'div', 'racing-results-table');
+        const best  = Math.min(...result.lapsMs);
         result.lapsMs.forEach((lapMs, i) => {
             const mark = (lapMs === best) ? appTranslator.get('race.results.bestLap') : '';
             this._addRow(table, appTranslator.get('race.results.lap', {lap: (i + 1)}), lapMs, mark, (lapMs === best), (records.newLap && (lapMs === best)));

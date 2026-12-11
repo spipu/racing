@@ -21,7 +21,8 @@
  * shell; during the pit work the mechanics take the wheels off, one by one.
  * While the car drives itself, the original leaves its front wheels straight
  * (+$90 at 0, or within 2 degrees in the pits): here they steer by the turn
- * the car makes (user request), as far as the driver's steering would to turn so.
+ * the car makes (user request), as far as the driver's steering would to turn so,
+ * and the steering wheel follows them (user request).
  * The cars of the other players are seen from outside only: they have no cockpit.
  */
 class RacingCarView {
@@ -195,7 +196,8 @@ class RacingCarView {
     }
 
     /**
-     * The wheels turn by the speed, the steering wheel goes halfway to the steering each tick.
+     * The wheels turn by the speed, the steering wheel goes halfway to the steering each tick; a car driving itself
+     * turns its steering wheel with its front wheels.
      *
      * @param {number}  ticks        - time elapsed, in original ticks
      * @param {number}  displaySpeed - km/h (+$04)
@@ -215,9 +217,21 @@ class RacingCarView {
             }
         }
         this._wheelSpin = ((this._wheelSpin - (spin * ticks)) % RacingCarView.TURN);
-        this._steering += ((steer - this._steering) * (1 - Math.pow(0.5, ticks)));
+        if (driven) {
+            this._steering = RacingCarView._steerFor(this._wheelTurn, displaySpeed);
+        } else {
+            this._steering += ((steer - this._steering) * (1 - Math.pow(0.5, ticks)));
+        }
 
         return this;
+    }
+
+    // The +$8E that gives this +$90 at this speed, $9688 turned back: +$90 = s + s x ($497 - +$06) / $497, s = +$8E >> 4.
+    static _steerFor(turnRate, displaySpeed) {
+        const speed = ((Math.max(0, displaySpeed) * RacingCarView.DISPLAY_SPEED_SCALE) / RacingCarPhysics.DISPLAY_FACTOR);
+        const share = (2 - (speed / RacingCarPhysics.YAW_SPEED));
+
+        return ((turnRate / share) * RacingCarView.STEER_TO_TURN);
     }
 
     // The +$90 the driver's steering would give for the turn of the car since the last frame, $9688 turned back at its
@@ -398,6 +412,9 @@ RacingCarView.DRIVEN_MIN_KMH    = 1;
 RacingCarView.DRIVEN_TURN_MAX   = (((RacingCarPhysics.STEER_SPEED_MAX << 8) >> 4) * 2);
 RacingCarView.YAW_SPEED_SCALE   = 1024;
 RacingCarView.YAW_HEADING_SHARE = 1.5;
+// +$04 = (+$06 x $48) >> 8; the turn rate takes the steering >> 4.
+RacingCarView.DISPLAY_SPEED_SCALE = 256;
+RacingCarView.STEER_TO_TURN       = 16;
 // The wheels join the driven turn halfway each tick, as the steering wheel does.
 RacingCarView.DRIVEN_TURN_KEPT  = 0.5;
 // A left wheel is the right one turned half round the vertical.

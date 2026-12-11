@@ -89,7 +89,7 @@
 .app-menu-header-subtitle {
     margin-top: 0.4em;
     color: rgba(255, 255, 255, 0.7);
-    font-size: 0.85em;
+    font-size: 0.95em;
     letter-spacing: 0.18em;
     text-transform: uppercase;
 }
@@ -571,6 +571,16 @@
 /* --- Results of a race: one row per lap, then the total, over the race that goes on --- */
 .app-menu-modal.racing-results {
     background: linear-gradient(160deg, rgba(21, 34, 77, 0.92), rgba(10, 17, 42, 0.92));
+}
+
+/* The line under the title (the car and its gearbox) closes the header in its place. */
+.racing-results .app-menu-modal-title {
+    margin-bottom: 0;
+}
+
+.racing-results .app-menu-header-subtitle {
+    margin-bottom: 1.4em;
+    text-align: center;
 }
 
 .racing-results-table {
