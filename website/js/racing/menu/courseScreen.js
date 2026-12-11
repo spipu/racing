@@ -33,7 +33,7 @@ class CourseScreen extends AbstractRacingMenuScreen {
         this._clearList(this._listEl);
         for (const course of racingCatalog.getCourses()) {
             this._addListItem(this._listEl, course.name, () => {
-                this._navigator.openCars({course: course.code, mirror: variant.mirror});
+                this._navigator.openCars({course: course.code, mirror: variant.mirror, reverse: variant.reverse});
             });
         }
         this._markVariant(variant);

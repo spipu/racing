@@ -14,7 +14,7 @@ class CarScreen extends AbstractRacingMenuScreen {
     }
 
     /**
-     * @param {{course: string, mirror: boolean}} choice
+     * @param {{course: string, mirror: boolean, reverse: boolean}} choice
      */
     setChoice(choice) {
         this._choice = choice;
@@ -24,7 +24,7 @@ class CarScreen extends AbstractRacingMenuScreen {
 
     _build() {
         const course     = racingCatalog.getCourse(this._choice.course);
-        const courseName = RacingCourseVariants.label(course.name, this._choice.mirror);
+        const courseName = RacingCourseVariants.label(course.name, this._choice.mirror, this._choice.reverse);
         const {panel, listEl} = this._buildPanel(appTranslator.get('menu.car', {course: courseName}));
 
         let gearboxEl = null;
@@ -61,7 +61,7 @@ class CarScreen extends AbstractRacingMenuScreen {
         if (!racingBestTimes.isReady()) {
             return;
         }
-        racingBestTimes.get(this._choice.course, this._choice.mirror, car).then((times) => {
+        racingBestTimes.get(this._choice.course, this._choice.mirror, this._choice.reverse, car).then((times) => {
             lapEl.textContent  = RacingTime.format(times.lapMs);
             raceEl.textContent = RacingTime.format(times.raceMs);
         }).catch((error) => {

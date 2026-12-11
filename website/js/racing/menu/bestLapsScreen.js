@@ -73,13 +73,12 @@ class BestLapsScreen extends AbstractRacingMenuScreen {
         if (!racingBestTimes.isReady()) {
             return;
         }
-        const mirror = RacingBestTimes.mirrorKey(variant.mirror);
         racingBestTimes.getAll().then((records) => {
             if (this._variant !== variant) {
                 return;
             }
             for (const record of records) {
-                const cell = ((record.mirror === mirror) ? cells.get(BestLapsScreen._key(record.course, record.car)) : undefined);
+                const cell = (RacingBestTimes.isVariant(record, variant.mirror, variant.reverse) ? cells.get(BestLapsScreen._key(record.course, record.car)) : undefined);
                 if ((cell !== undefined) && ((record.lapMs ?? null) !== null)) {
                     cell.textContent = RacingTime.format(record.lapMs);
                 }
@@ -89,9 +88,9 @@ class BestLapsScreen extends AbstractRacingMenuScreen {
 
     _confirmClear(course) {
         const variant = this._variant;
-        const label   = ((variant.mirror) ? appTranslator.get('course.mirror', {course: course.name}) : course.name);
+        const label   = RacingCourseVariants.label(course.name, variant.mirror, variant.reverse);
         new AppMenuModal(this._display).confirm(appTranslator.get('records.resetCourseConfirm', {course: label}), () => {
-            racingBestTimes.clearCourse(course.code, variant.mirror).then(() => this._showVariant(variant), (error) => this._failed(error));
+            racingBestTimes.clearCourse(course.code, variant.mirror, variant.reverse).then(() => this._showVariant(variant), (error) => this._failed(error));
         }, null, null, true, appTranslator.get('records.resetDetail'));
     }
 

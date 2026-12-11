@@ -56,7 +56,7 @@ class RacingGame {
         const selection = this._selection;
         const sky       = (base + 'skies/' + selection.course + '.png');
         // The record of this device, none before a first lap (no record of the original: user decision).
-        const stored = (racingBestTimes.isReady() ? racingBestTimes.get(selection.course, selection.mirror, selection.car).catch(() => null) : Promise.resolve(null));
+        const stored = (racingBestTimes.isReady() ? racingBestTimes.get(selection.course, selection.mirror, selection.reverse, selection.car).catch(() => null) : Promise.resolve(null));
         // The sky is checked here: the texture loader has no error path, a missing image would hang the race.
         const [courseFile, cars, palettes, raceFile, physics, gridsFile, , best] = await Promise.all([
             appBootstrap.fetchJsonAsync(base + 'courses/' + selection.course + '.json'),
@@ -88,7 +88,7 @@ class RacingGame {
                 this._roster.add(new RacingPlayer(player.id));
             }
         }
-        this._level = {course: selection.course, mirror: selection.mirror, car: selection.car, gearbox: selection.gearbox, laps: laps};
+        this._level = {course: selection.course, mirror: selection.mirror, reverse: (selection.reverse === true), car: selection.car, gearbox: selection.gearbox, laps: laps};
         loader.reset();
         loader.beginBatch();
         this._presentation.setOutcome(this._role.getOutcome()).setNicknames((id) => this._role.getNickname(id))
@@ -344,7 +344,7 @@ class RacingGame {
             return Promise.resolve({newLap: false, newRace: false});
         }
 
-        return racingBestTimes.record(selection.course, selection.mirror, selection.car, lapMs, raceMs, checkpointsMs).catch((error) => {
+        return racingBestTimes.record(selection.course, selection.mirror, selection.reverse, selection.car, lapMs, raceMs, checkpointsMs).catch((error) => {
             console.warn('RacingGame - best times not saved: ' + error.message);
             return {newLap: false, newRace: false};
         });
@@ -359,7 +359,7 @@ class RacingGame {
 
     // The course in its variant, finished, then the car and its gearbox as the pause names them.
     _resultsTitle() {
-        const course = RacingCourseVariants.label(racingCatalog.getCourse(this._selection.course).name, this._selection.mirror);
+        const course = RacingCourseVariants.label(racingCatalog.getCourse(this._selection.course).name, this._selection.mirror, this._selection.reverse);
 
         return {
             title:    appTranslator.get('race.results.title', {course: course}),
@@ -388,7 +388,7 @@ class RacingGame {
     }
 
     _pauseHeader() {
-        const variant = RacingCourseVariants.of(this._selection.mirror);
+        const variant = RacingCourseVariants.of(this._selection.mirror, this._selection.reverse);
 
         return {
             title:     racingCatalog.getCourse(this._selection.course).name,

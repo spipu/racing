@@ -6,10 +6,11 @@
 class RacingCourseVariants {
     /**
      * @param {boolean} mirror
-     * @returns {{labelCode: string, mirror: boolean}} the variant of a selection
+     * @param {boolean} reverse
+     * @returns {{labelCode: string, mirror: boolean, reverse: boolean}} the variant of a selection
      */
-    static of(mirror) {
-        return RacingCourseVariants.ALL.find((variant) => (variant.mirror === (mirror === true)));
+    static of(mirror, reverse) {
+        return RacingCourseVariants.ALL.find((variant) => ((variant.mirror === (mirror === true)) && (variant.reverse === (reverse === true))));
     }
 
     /**
@@ -17,10 +18,11 @@ class RacingCourseVariants {
      *
      * @param {string}  courseName
      * @param {boolean} mirror
+     * @param {boolean} reverse
      * @returns {string}
      */
-    static label(courseName, mirror) {
-        const variant = RacingCourseVariants.of(mirror);
+    static label(courseName, mirror, reverse) {
+        const variant = RacingCourseVariants.of(mirror, reverse);
         if (variant === RacingCourseVariants.ALL[0]) {
             return courseName;
         }
@@ -30,6 +32,8 @@ class RacingCourseVariants {
 }
 
 RacingCourseVariants.ALL = [
-    {labelCode: 'course.variant.normal', mirror: false},
-    {labelCode: 'course.variant.mirror', mirror: true}
+    {labelCode: 'course.variant.normal', mirror: false, reverse: false},
+    {labelCode: 'course.variant.mirror', mirror: true, reverse: false},
+    {labelCode: 'course.variant.reverse', mirror: false, reverse: true},
+    {labelCode: 'course.variant.reverseMirror', mirror: true, reverse: true}
 ];

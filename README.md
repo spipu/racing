@@ -1,6 +1,6 @@
 # Spipu-Racing
 
-A PWA racing game after Virtua Racing Deluxe (Sega 32X), distributed free of charge. The five courses of the original and their mirrored versions, the three cars, the physics and the sounds, taken from the original game and drawn in high definition at the screen's frame rate, with the mechanics at work in the pits. Race against the clock, or against up to seven other players whose devices are paired by QR code, in automatic or manual transmission, from the cockpit or three outside views, with the keyboard, a gamepad or touch controls. Installable as a PWA, playable offline; the best laps are kept on the device.
+A PWA racing game after Virtua Racing Deluxe (Sega 32X), distributed free of charge. The five courses of the original, each in four variants (normal, mirrored, reversed, reversed and mirrored), the three cars, the physics and the sounds, taken from the original game and drawn in high definition at the screen's frame rate, with the mechanics at work in the pits. Race against the clock, or against up to seven other players whose devices are paired by QR code, in automatic or manual transmission, from the cockpit or three outside views, with the keyboard, a gamepad or touch controls. Installable as a PWA, playable offline; the best laps are kept on the device.
 
 **Play it: [racing.spipu.net](https://racing.spipu.net/)**
 
@@ -10,7 +10,7 @@ Built on the Spipu3D engine and the PWA core of [3d-engine](https://github.com/s
 
 ## Description
 
-- **Time trial**: alone on the track, on the five courses of the original (Big Forest, Bay Bridge, Acropolis, Highland, Sand Park) and their mirrored versions, with the three cars (Formula, Stock, Prototype) in automatic or manual transmission; from 5 to 50 laps.
+- **Time trial**: alone on the track, on the five courses of the original (Big Forest, Bay Bridge, Acropolis, Highland, Sand Park), each normal, mirrored, reversed or reversed and mirrored, with the three cars (Formula, Stock, Prototype) in automatic or manual transmission; from 5 to 50 laps.
 - **True to the original**: models, colours, skies, physics, collisions, cameras and sound effects taken from the ROM, in high definition and at the screen's frame rate.
 - **How a race goes**: start lights on every course; lap times, gaps to the record at the checkpoints, lap messages, wrong way; at the finish, the results (time of each lap, best lap, total time, new records).
 

@@ -188,17 +188,23 @@ class RacingTranslations {
                 it: 'Specchiato',
                 es: 'Espejo'
             },
+            'course.variant.reverse': {
+                fr: 'Reverse',
+                en: 'Reverse',
+                it: 'Reverse',
+                es: 'Reverse'
+            },
+            'course.variant.reverseMirror': {
+                fr: 'Reverse + Miroir',
+                en: 'Reverse + Mirrored',
+                it: 'Reverse + Specchiato',
+                es: 'Reverse + Espejo'
+            },
             'course.withVariant': {
                 fr: '{course} - {variant}',
                 en: '{course} - {variant}',
                 it: '{course} - {variant}',
                 es: '{course} - {variant}'
-            },
-            'course.mirror': {
-                fr: '{course} - miroir',
-                en: '{course} - mirrored',
-                it: '{course} - specchiato',
-                es: '{course} - espejo'
             },
             'car.gearbox': {
                 fr: 'Boîte de vitesses',
@@ -723,10 +729,10 @@ class RacingTranslations {
                 es: 'La carrera'
             },
             'help.race.solo': {
-                fr: 'Vous roulez seul sur le circuit, contre le chronomètre : choisissez un circuit (ou sa variante miroir), puis une voiture et sa boîte de vitesses.',
-                en: 'You drive alone on the course, against the clock: choose a course (or its mirrored version), then a car and its transmission.',
-                it: 'Corri da solo sul circuito, contro il cronometro: scegli un circuito (o la sua versione specchiata), poi una vettura e il suo cambio.',
-                es: 'Corres solo en el circuito, contra el reloj: elige un circuito (o su versión espejo), luego un coche y su caja de cambios.'
+                fr: 'Vous roulez seul sur le circuit, contre le chronomètre : choisissez un circuit et sa variante (normal, miroir, reverse, reverse + miroir), puis une voiture et sa boîte de vitesses.',
+                en: 'You drive alone on the course, against the clock: choose a course and its variant (normal, mirrored, reverse, reverse + mirrored), then a car and its transmission.',
+                it: 'Corri da solo sul circuito, contro il cronometro: scegli un circuito e la sua variante (normale, specchiato, reverse, reverse + specchiato), poi una vettura e il suo cambio.',
+                es: 'Corres solo en el circuito, contra el reloj: elige un circuito y su variante (normal, espejo, reverse, reverse + espejo), luego un coche y su caja de cambios.'
             },
             'help.race.laps': {
                 fr: 'Le nombre de tours se règle dans Options > Course (5 par défaut).',
@@ -771,10 +777,10 @@ class RacingTranslations {
                 es: 'Cada vuelta tiene dos puntos de control, bajo pancartas. Una vez establecido un récord, se muestra la diferencia con él: + en rojo si eres más lento, − en amarillo si eres más rápido.'
             },
             'help.times.records': {
-                fr: 'Les records sont gardés sur cet appareil, par circuit, variante miroir et voiture : le meilleur tour dès qu\'il est bouclé, la meilleure course à l\'arrivée. Ils se consultent et s\'effacent circuit par circuit dans Meilleurs tours, tous à la fois dans Options › Course.',
-                en: 'The records are kept on this device, by course, mirrored version and car: the fastest lap as soon as it is done, the best race at the finish. They are shown and erased course by course in Best laps, all at once in Options › Race.',
-                it: 'I record sono conservati su questo dispositivo, per circuito, versione specchiata e vettura: il giro record appena completato, la gara migliore all\'arrivo. Si consultano e si cancellano circuito per circuito in Giri migliori, tutti insieme in Opzioni › Gara.',
-                es: 'Los récords se guardan en este dispositivo, por circuito, versión espejo y coche: la vuelta récord en cuanto se completa, la mejor carrera en la meta. Se consultan y se borran circuito por circuito en Mejores vueltas, todos a la vez en Opciones › Carrera.'
+                fr: 'Les records sont gardés sur cet appareil, par circuit, variante et voiture : le meilleur tour dès qu\'il est bouclé, la meilleure course à l\'arrivée. Ils se consultent et s\'effacent circuit par circuit dans Meilleurs tours, tous à la fois dans Options › Course.',
+                en: 'The records are kept on this device, by course, variant and car: the fastest lap as soon as it is done, the best race at the finish. They are shown and erased course by course in Best laps, all at once in Options › Race.',
+                it: 'I record sono conservati su questo dispositivo, per circuito, variante e vettura: il giro record appena completato, la gara migliore all\'arrivo. Si consultano e si cancellano circuito per circuito in Giri migliori, tutti insieme in Opzioni › Gara.',
+                es: 'Los récords se guardan en este dispositivo, por circuito, variante y coche: la vuelta récord en cuanto se completa, la mejor carrera en la meta. Se consultan y se borran circuito por circuito en Mejores vueltas, todos a la vez en Opciones › Carrera.'
             },
             'help.driving': {
                 fr: 'Conduite',

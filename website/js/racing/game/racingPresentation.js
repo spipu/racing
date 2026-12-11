@@ -103,7 +103,7 @@ class RacingPresentation {
             this._cars.set(slot, new RacingCarView(new RacingModelConverter(palette), data.cars, car, wheels, carScale, mirror, (slot === viewed.getId())));
         }
         this._car     = this._cars.get(viewed.getId());
-        this._objects = new RacingCourseObjects(converter, data.course, carScale, mirror);
+        this._objects = new RacingCourseObjects(converter, data.course, carScale, mirror, (selection.reverse === true));
         const boxes   = RacingPitBoxes.of(data.race, selection.course, new RacingCourseCollision(data.course.collision), data.multiplayer);
         this._crews   = boxes.map((box, index) => ({
             index:    index,
@@ -416,7 +416,7 @@ class RacingPresentation {
             .setSky(this._sky(this._skyId));
         this._hud = new RacingHud(this._engine).bindRace(this._player.getRace(), this._player.getCarState(), {
             car:    selection.car,
-            course: RacingCourseVariants.label(racingCatalog.getCourse(selection.course).name, selection.mirror),
+            course: RacingCourseVariants.label(racingCatalog.getCourse(selection.course).name, selection.mirror, selection.reverse),
             manual: (selection.gearbox === RacingMenuNavigator.GEARBOX_MANUAL),
             map:    this._hudMap
         }).bindPingSource(this._pingSource).bindOutcome(this._outcome).bindRoster(((this._multiplayer) ? this._roster : null));

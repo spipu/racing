@@ -99,7 +99,7 @@ class RacingMenuNavigator {
     }
 
     /**
-     * @param {{course: string, mirror: boolean}} choice
+     * @param {{course: string, mirror: boolean, reverse: boolean}} choice
      */
     openCars(choice) {
         this._switchTo(this._carScreen.setChoice(choice));
@@ -108,7 +108,7 @@ class RacingMenuNavigator {
     /**
      * Leaves the menus for the race; a load failure brings the car screen back with the error.
      *
-     * @param {{course: string, mirror: boolean, car: string, gearbox: string}} selection
+     * @param {{course: string, mirror: boolean, reverse: boolean, car: string, gearbox: string}} selection
      */
     startRace(selection) {
         this._switchTo(null);
