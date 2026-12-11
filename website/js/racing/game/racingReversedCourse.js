@@ -11,6 +11,9 @@
  *   backwards from the line;
  * - the line and checkpoint corrections measure from the road point the other way;
  * - Bay Bridge's special cases (bridge progress ranges, tunnel section) follow the numbering;
+ * - the pits are driven the other way: the band across the pit lane that starts a stop (surface $0D) moves to the
+ *   other end of the lane, its last section after the line in the normal direction; a car stops in its box facing -z
+ *   (pit.heading), its second box on the other side of the first;
  * - a start place keeps its distance to the line along the track, in the reverse direction, and its place across the
  *   road between its edges (the racing line wanders across the road: an offset from it could fall off the road),
  *   facing the reverse road.
@@ -39,6 +42,7 @@ class RacingReversedCourse {
             course: {...file, collision: RacingReversedCourse.collision(file.collision, normal)},
             race:   {
                 ...race,
+                pit:        {...race.pit, heading: RacingReversedCourse.PIT_HEADING},
                 courses:    {...race.courses, [code]: RacingReversedCourse.race(normal)},
                 startGrids: Object.fromEntries(Object.entries(race.startGrids).map(([car, groups]) => [car, {
                     ...groups,
@@ -96,12 +100,13 @@ class RacingReversedCourse {
      */
     static collision(collision, race) {
         const last = RacingReversedCourse.lastProgress(race);
+        const band = (RacingReversedCourse._hasPitBand(collision) ? RacingReversedCourse._pitLaneEnd(race, last) : null);
 
         return {
             ...collision,
             layers: collision.layers.map((layer) => ({
                 ...layer,
-                records: layer.records.map((record) => ((record === null) ? null : record.map((polygon) => RacingReversedCourse._polygon(polygon, last))))
+                records: layer.records.map((record) => ((record === null) ? null : record.map((polygon) => RacingReversedCourse._polygon(polygon, last, band))))
             }))
         };
     }
@@ -166,16 +171,45 @@ class RacingReversedCourse {
         return path.map((unused, progress) => path[((((lap - progress) % lap) + lap) % lap)]);
     }
 
-    static _polygon(polygon, last) {
+    // A course with pits: a band across its pit lane.
+    static _hasPitBand(collision) {
+        return collision.layers.some((layer) => layer.records.some((record) => ((record !== null)
+            && record.some((polygon) => ((polygon[RacingCourseCollision.SURFACE] & RacingCarPhysics.SURFACE_CLASS) === RacingCarPhysics.SURFACE_PIT)))));
+    }
+
+    // The pit lane's section at its end after the line (the normal direction): the side lane's sections from the line
+    // on, as long as they are not the track's (crashSections), the last one.
+    static _pitLaneEnd(race, last) {
+        const lanes = RacingReversedCourse.LANES;
+        let end     = null;
+        for (let progress = 0; progress <= last; progress++) {
+            const lane = race.crashSections[(progress * lanes) + 1];
+            if (lane === race.crashSections[progress * lanes]) {
+                break;
+            }
+            end = lane;
+        }
+
+        return end;
+    }
+
+    static _polygon(polygon, last, band) {
         const reversed = polygon.slice();
         const surface  = polygon[RacingCourseCollision.SURFACE];
         const mark     = (surface & RacingReversedCourse.CHECKPOINT_MASK);
+        const kind     = (surface & RacingCarPhysics.SURFACE_CLASS);
+        if (kind === RacingCarPhysics.SURFACE_PIT) {
+            reversed[RacingCourseCollision.SURFACE] = ((surface & ~RacingCarPhysics.SURFACE_CLASS) | RacingReversedCourse.SURFACE_ROAD);
+        } else if (polygon[RacingCourseCollision.SECTION] === band) {
+            reversed[RacingCourseCollision.SURFACE] = ((surface & ~RacingCarPhysics.SURFACE_CLASS) | RacingCarPhysics.SURFACE_PIT);
+        }
         reversed[RacingCourseCollision.DIRECTION] = ((polygon[RacingCourseCollision.DIRECTION] + RacingReversedCourse.HALF_TURN) & RacingReversedCourse.BYTE_MASK);
         reversed[RacingCourseCollision.SECTION]   = RacingReversedCourse.section(polygon[RacingCourseCollision.SECTION], last);
+        const kept = (reversed[RacingCourseCollision.SURFACE] & ~RacingReversedCourse.CHECKPOINT_MASK);
         if (mark === RacingReversedCourse.FIRST_CHECKPOINT) {
-            reversed[RacingCourseCollision.SURFACE] = ((surface & ~RacingReversedCourse.CHECKPOINT_MASK) | RacingReversedCourse.SECOND_CHECKPOINT);
+            reversed[RacingCourseCollision.SURFACE] = (kept | RacingReversedCourse.SECOND_CHECKPOINT);
         } else if (mark === RacingReversedCourse.SECOND_CHECKPOINT) {
-            reversed[RacingCourseCollision.SURFACE] = ((surface & ~RacingReversedCourse.CHECKPOINT_MASK) | RacingReversedCourse.FIRST_CHECKPOINT);
+            reversed[RacingCourseCollision.SURFACE] = (kept | RacingReversedCourse.FIRST_CHECKPOINT);
         }
 
         return reversed;
@@ -265,6 +299,9 @@ RacingReversedCourse.CHECKPOINT_MASK   = 0xC0;
 RacingReversedCourse.FIRST_CHECKPOINT  = 0x80;
 RacingReversedCourse.SECOND_CHECKPOINT = 0xC0;
 RacingReversedCourse.TURN              = 65536;
+// A car in a box of the reversed pits faces -z; the band of the normal pits becomes plain road (class 1).
+RacingReversedCourse.PIT_HEADING       = -32768;
+RacingReversedCourse.SURFACE_ROAD      = 0x01;
 // The road's edges: scanned by 4 units (a quarter metre) up to 2048 units (128 m) each side of the track.
 RacingReversedCourse.ROAD_SCAN_STEP    = 4;
 RacingReversedCourse.ROAD_SCAN_MAX     = 2048;

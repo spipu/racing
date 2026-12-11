@@ -545,13 +545,17 @@ class RacingCarPhysics {
         // Gap, aim and turn are those of the car as the tick began: a share of a tick does not cross a threshold early.
         const fromX = this._lastTick('x');
         const fromZ = this._lastTick('z');
-        const gap   = w(boxZ - fromZ);
+        // The original's box faces +z, the car arriving by the growing z; a reversed course's faces -z (pit.heading).
+        const ahead = ((pit.heading === RacingCarPhysics.PIT_HEADING) ? 1 : -1);
+        const gap   = w((boxZ - fromZ) * ahead);
         if (gap < RacingCarPhysics.PIT_ARRIVAL) {
             this.x = boxX;
             this.z = boxZ;
-            for (const name of ['heading', 'shownHeading', 'steer', 'yawRate', 'speed', 'displaySpeed', 'gear', 'backOnTrack', 'crashTimer', 'crashRecovery']) {
+            for (const name of ['steer', 'yawRate', 'speed', 'displaySpeed', 'gear', 'backOnTrack', 'crashTimer', 'crashRecovery']) {
                 this[name] = 0;
             }
+            this.heading      = pit.heading;
+            this.shownHeading = pit.heading;
             this.respawnTicks = 0;
             this.pitState     = RacingCarPhysics.PIT_WORK;
             this.pitTicks     = RacingCarPhysics.PIT_WORK_TICKS;
@@ -563,21 +567,21 @@ class RacingCarPhysics {
         let aim   = [boxX, boxZ];
         let speed = RacingCarPhysics.PIT_SLOW_KMH;
         if (gap > RacingCarPhysics.PIT_FAR) {
-            aim   = [(boxX + pit.approachX), (boxZ - RacingCarPhysics.PIT_AIM_FAR)];
+            aim   = [(boxX + pit.approachX), (boxZ - (RacingCarPhysics.PIT_AIM_FAR * ahead))];
             speed = Math.min(((gap >> 4) + RacingCarPhysics.PIT_FAST_BASE), RacingCarPhysics.PIT_FAST_KMH);
         } else if (gap > RacingCarPhysics.PIT_MIDDLE) {
-            aim   = [(boxX + pit.approachX), (boxZ - RacingCarPhysics.PIT_AIM_FAR)];
+            aim   = [(boxX + pit.approachX), (boxZ - (RacingCarPhysics.PIT_AIM_FAR * ahead))];
             speed = (((gap >> 4) * 2) + RacingCarPhysics.PIT_MIDDLE_BASE);
         } else if (gap > RacingCarPhysics.PIT_NEAR) {
-            aim   = [boxX, (boxZ - RacingCarPhysics.PIT_AIM_NEAR)];
+            aim   = [boxX, (boxZ - (RacingCarPhysics.PIT_AIM_NEAR * ahead))];
             speed = (((gap >> 4) * 3) + RacingCarPhysics.PIT_NEAR_BASE);
         }
         const heading = this._angleTo(aim, fromX, fromZ);
         const turn    = RacingCarPhysics._clamp(w(heading - this._lastTick('heading')), -RacingCarPhysics.PIT_TURN, RacingCarPhysics.PIT_TURN);
         this.heading = this._angle(this.heading + this._scaled(turn));
         // The heading of the whole tick snaps straight: a share of a tick has not turned it yet.
-        if (this._atTickEnd() && (Math.abs(this.heading) < RacingCarPhysics.PIT_STRAIGHT)) {
-            this.heading = 0;
+        if (this._atTickEnd() && (Math.abs(w(this.heading - pit.heading)) < RacingCarPhysics.PIT_STRAIGHT)) {
+            this.heading = pit.heading;
         }
         this.steer        = turn;
         this.yawRate      = turn;
@@ -637,13 +641,14 @@ class RacingCarPhysics {
     }
 
     /**
-     * The pit of the player's place on a course (race.json pit): its box and the x offset of the approach (the race adds
-     * the list of its boxes, RacingPitBoxes).
+     * The pit of the player's place on a course (race.json pit): its box, the x offset of the approach and the heading
+     * of a car in a box, the original's 0 unless a reversed course turns it (the race adds the list of its boxes,
+     * RacingPitBoxes).
      *
-     * @returns {{box: int[], approachX: int}}
+     * @returns {{box: int[], approachX: int, heading: int}}
      */
     static coursePit(race, course) {
-        return {box: race.pit.pitBoxes[course][0], approachX: race.pit.approachX[course]};
+        return {box: race.pit.pitBoxes[course][0], approachX: race.pit.approachX[course], heading: (race.pit.heading ?? RacingCarPhysics.PIT_HEADING)};
     }
 
     /**
@@ -2136,6 +2141,8 @@ RacingCarPhysics.PIT_FAST_BASE        = 0x64;
 RacingCarPhysics.PIT_FAST_KMH         = 0xC8;
 RacingCarPhysics.PIT_TURN             = 0x140;
 RacingCarPhysics.PIT_STRAIGHT         = 0x100;
+// A car in a box faces +z ($A972).
+RacingCarPhysics.PIT_HEADING          = 0;
 RacingCarPhysics.PIT_METRES_PER_KM    = 1000;
 RacingCarPhysics.PIT_SECONDS_PER_HOUR = 3600;
 RacingCarPhysics.PIT_SPEED_DIVISOR    = 20;

@@ -1,8 +1,8 @@
 /**
  * The pit boxes of a course, the first one the original's ($A868, place 0) and, for a race of several players, a
  * second one 400 units behind it along the pit lane (user decision): far enough for a car driven to the first box
- * ($A972) to pass it still on the right of the lane. Each box with the base of its crew: the original's at the first
- * box ($3C2A), the road under the second one.
+ * ($A972) to pass it still on the right of the lane (on a reversed course, as far the other side). Each box with the
+ * base of its crew: the original's at the first box ($3C2A), the road under the second one.
  */
 class RacingPitBoxes {
     /**
@@ -17,7 +17,11 @@ class RacingPitBoxes {
         const pit   = race.pit;
         const first = pit.pitBoxes[course][0];
         const boxes = [{x: first[0], z: first[1], base: pit.mechanicBases[course]}];
-        const place = RacingPitBoxes._second(pit, course);
+        let place   = RacingPitBoxes._second(pit, course);
+        // A reversed course's pits face -z: its second box is on the other side of the first one.
+        if ((place !== null) && ((pit.heading ?? RacingCarPhysics.PIT_HEADING) !== RacingCarPhysics.PIT_HEADING)) {
+            place = [place[0], ((first[1] * 2) - place[1])];
+        }
         if (withSecond && (place !== null)) {
             boxes.push({x: place[0], z: place[1], base: [place[0], collision.heightAt(place[0], place[1], 0), place[1]]});
         }

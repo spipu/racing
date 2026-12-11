@@ -100,7 +100,7 @@ node bench/compareCars.js --ranked                      # the contacts in the or
 node bench/reverseCourses.js         # every course normal and reversed: start places, laps driven by the autopilot
 ```
 
-A reversed course is built at load from the normal one's data. The bench checks, for each course in both directions, that every start place has its wheels on the road and faces it, and that the car driven by the autopilot from its solo place runs its laps, each through the two checkpoints in order, never the wrong way, a reversed lap within 5 % of the normal one.
+A reversed course is built at load from the normal one's data. The bench checks, for each course in both directions, that every start place has its wheels on the road and faces it, and that the car driven by the autopilot from its solo place runs its laps, each through the two checkpoints in order, never the wrong way, a reversed lap within 5 % of the normal one. On the courses with pits, the car driven from the pit lane stops exactly on its box, facing its heading, both ways.
 
 ## Pit crew models
 

@@ -10,7 +10,10 @@
  * - from the solo place, the reference physics (RacingCarPhysics) driven by its back-on-track autopilot along the
  *   course's racing line runs 3 laps: each lap meets the first checkpoint, then the second, then the line; the car is
  *   never seen going the wrong way once moving; the lap takes about as long as the normal one.
- * The pits are kept closed (no free box): the reversed pits come later. Exits with 1 on a failure.
+ * On the courses with pits, from the pit lane before its band (normal: the lane's section before the line; reversed: the
+ * lane's end past the line), the car is driven into its box (stopped exactly on it, facing the box's heading), worked
+ * 120 ticks as the original, given back facing that heading, and then runs to the line, never the wrong way. For the
+ * laps above, the pits are kept closed (no free box). Exits with 1 on a failure.
  */
 
 const fs   = require('fs');
@@ -37,6 +40,8 @@ const SETTLE_TICKS = 40;
 // A reversed lap takes within this share of the normal one.
 const LAP_SHARE   = 0.05;
 const ROAD_CODE   = 2;
+const PIT_COURSES = ['big_forest', 'acropolis', 'highland'];
+const PIT_TICKS   = 4000;
 const TURN        = 65536;
 const HALF_TURN   = 32768;
 const QUARTER     = 0x4000;
@@ -66,6 +71,10 @@ class ReverseCoursesBench {
             this._places(code, reverse);
             const normalLap  = this._drive(code, normal);
             const reverseLap = this._drive(code, reverse);
+            if (PIT_COURSES.includes(code)) {
+                this._pitStop(normal);
+                this._pitStop(reverse);
+            }
             if ((normalLap !== null) && (reverseLap !== null)) {
                 this._check(code + ' reversed: lap of ' + reverseLap + ' ticks against ' + normalLap, (Math.abs(reverseLap - normalLap) <= (normalLap * LAP_SHARE)));
             }
@@ -79,7 +88,13 @@ class ReverseCoursesBench {
         const race      = this._race.courses[code];
         const normal    = new this.RacingCourseCollision(this._courses[code].collision);
         const collision = (reverse ? new this.RacingCourseCollision(this.RacingReversedCourse.collision(this._courses[code].collision, race)) : normal);
-        const course    = {index: index, collision: collision, ...(reverse ? this.RacingReversedCourse.race(race) : race), pit: {boxes: []}};
+        const reversed  = (reverse ? this.RacingReversedCourse.of(code, index, this._courses[code], this._race, this._grids) : null);
+        const course    = {
+            index:     index,
+            collision: collision,
+            ...(reverse ? reversed.race.courses[code] : race),
+            pit:       this.RacingCarPhysics.coursePit((reverse ? reversed.race : this._race), code)
+        };
         const turn      = (reverse ? this.RacingReversedCourse.placer(race, normal) : ((place) => place));
         const places    = Object.fromEntries(CARS.map((car) => {
             const grid = this._grids.grids[code][car];
@@ -88,7 +103,7 @@ class ReverseCoursesBench {
             return [car, [solo, ...grid].map(turn)];
         }));
 
-        return {name: (code + (reverse ? ' reversed' : '')), course: course, places: places};
+        return {name: (code + (reverse ? ' reversed' : '')), course: course, places: places, reverse: reverse, race: race};
     }
 
     _places(code, variant) {
@@ -145,6 +160,54 @@ class ReverseCoursesBench {
         this._check(variant.name + ': never the wrong way (' + wrongWays + ' ticks)', (wrongWays === 0));
 
         return ((lapAt.length === LAPS) ? (lapAt[2] - lapAt[1]) : null);
+    }
+
+    // From the pit lane before its band into the box, the work, back on the track to the line.
+    _pitStop(variant) {
+        const race    = variant.race;
+        const last    = this.RacingReversedCourse.lastProgress(race);
+        const lanes   = this.RacingReversedCourse.LANES;
+        let end       = 0;
+        while (race.crashSections[((end + 1) * lanes) + 1] !== race.crashSections[(end + 1) * lanes]) {
+            end++;
+        }
+        // The normal pit lane: its point before the line, driven to +z; the reversed one: its end past the line, to -z.
+        const from    = (variant.reverse ? race.pitPath[end] : race.pitPath[last - 1]);
+        const toward  = (variant.reverse ? race.pitPath[end - 1] : race.pitPath[last]);
+        const heading = Math.round((Math.atan2(-(toward[0] - from[0]), (toward[1] - from[1])) * TURN) / (2 * Math.PI));
+        const physics = new this.RacingCarPhysics(this._physics, DRIVER_CAR, false, variant.course);
+        physics.place(from[0], (variant.course.collision.heightAt(from[0], from[1], 0) ?? 0), from[1], heading);
+        physics.drivenBackOnTrack = true;
+        const input = {accelerate: true, brake: false, gearUp: false, gearDown: false, steer: 0};
+        const box   = variant.course.pit.box;
+        let stopped = null;
+        let left    = null;
+        let wrong   = 0;
+        let lineAt  = null;
+        for (let tick = 0; (tick < PIT_TICKS) && (lineAt === null); tick++) {
+            physics.backOnTrack  = AUTOPILOT_TICKS;
+            physics.throttleGate = THROTTLE_OPEN;
+            physics.events       = [];
+            const state          = physics.pitState;
+            physics.tick(input);
+            if ((stopped === null) && (physics.pitState === this.RacingCarPhysics.PIT_WORK)) {
+                stopped = {x: physics.x, z: physics.z, heading: physics.heading};
+            }
+            if ((left === null) && (state !== this.RacingCarPhysics.PIT_FREE) && (physics.pitState === this.RacingCarPhysics.PIT_FREE)) {
+                left = {tick: tick, heading: physics.heading};
+            }
+            if ((left !== null) && (tick > (left.tick + SETTLE_TICKS)) && (physics.wrongWay !== 0)) {
+                wrong++;
+            }
+            if ((left !== null) && physics.events.some((event) => (event.type === 'lap'))) {
+                lineAt = tick;
+            }
+        }
+        const name = (variant.name + ' pit stop');
+        this._check(name + ': stopped on the box ' + JSON.stringify(stopped) + ' ' + JSON.stringify(box), ((stopped !== null) && (stopped.x === box[0]) && (stopped.z === box[1])));
+        this._check(name + ': facing the box\'s heading ' + variant.course.pit.heading, ((stopped !== null) && (stopped.heading === variant.course.pit.heading)));
+        this._check(name + ': given back facing it', ((left !== null) && (left.heading === variant.course.pit.heading)));
+        this._check(name + ': then to the line (' + lineAt + '), never the wrong way (' + wrong + ' ticks)', ((lineAt !== null) && (wrong === 0)));
     }
 
     _check(label, ok) {

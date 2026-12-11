@@ -7,7 +7,9 @@
  * (RacingWheelModels): the wheel it takes off leaves the car's hub as the car
  * hides its own, the new one goes back onto the hub as the car shows its own
  * again. Its first pose is held until the crew starts; the game hears of the
- * wheels, the gun bursts, the repair and the end through callbacks.
+ * wheels, the gun bursts, the repair and the end through callbacks. On the
+ * pits of a reversed course (pit.heading: the car faces -z), the crew turns half
+ * round about the box, each mechanic at its place around the turned car.
  */
 class RacingPitCrew {
     /**
@@ -57,8 +59,11 @@ class RacingPitCrew {
         const wrenchData    = loader.staticModels().get(this._wrenchId).toObjectData(materialColor, mirror);
         const hubs          = this._car.wheels.flatMap((wheel) => this._wheels.wheelsOf(wheel.model, wheel.offset));
         const [x, y, z]     = this._base;
+        const turned        = ((this._pit.heading ?? RacingCarPhysics.PIT_HEADING) !== RacingCarPhysics.PIT_HEADING);
+        const ahead         = ((turned) ? -1 : 1);
+        const rotation      = [0, ((turned) ? RacingPitCrew.HALF_TURN_DEGREES : 0), 0];
         this._mechanics = RacingPitCrew.CLIPS.map((name, n) => {
-            const [dx, dz] = this._pit.mechanicOffsets[this._car.code][n];
+            const [dx, dz] = this._pit.mechanicOffsets[this._car.code][n].map((offset) => (offset * ahead));
             const wheel    = RacingPitCrew.WHEEL_OF[n];
             const hub      = hubs[wheel];
             const held     = this._wheels.centred(hub.radius, hub.width);
@@ -71,7 +76,7 @@ class RacingPitCrew {
             return {
                 clip:        model.getClip(name),
                 wheel:       wheel,
-                animated:    new AnimatedInstance(model, {mirror: mirror, materialColor: materialColor, position: position}).bind(),
+                animated:    new AnimatedInstance(model, {mirror: mirror, materialColor: materialColor, position: position, rotation: rotation}).bind(),
                 objects:     {
                     wrench:       RacingPitCrew._instance(wrenchData),
                     removedWheel: RacingPitCrew._instance(converter.toObjectData(held, carScale, mirror)),
@@ -285,6 +290,8 @@ RacingPitCrew.WHEEL_OF      = [3, 1, 2, 0];
 RacingPitCrew.MECHANIC_FILE = 'models/pit_mechanic.gltf';
 RacingPitCrew.WRENCH_FILE   = 'models/pit_wrench.gltf';
 RacingPitCrew.HUB           = 'hub';
+// The crew of a reversed course's pits turns half round about the box.
+RacingPitCrew.HALF_TURN_DEGREES = 180;
 // The wheel gun, as the clips' events name it.
 RacingPitCrew.WRENCH        = 'wrench';
 // Where a Mat4 holds the height of its translation, and what each of a point's x, y and z adds to it.
