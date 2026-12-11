@@ -396,6 +396,58 @@
     background: repeating-conic-gradient(#FFF 0 25%, transparent 0 50%) 0 0 / 0.7em 0.7em;
 }
 
+/* An entry not available yet: the gallery before its first item, a locked item of the gallery. */
+.app-menu-item.racing-menu-locked {
+    cursor: default;
+}
+
+.racing-menu-locked .app-menu-item-label {
+    opacity: 0.4;
+}
+
+/* The gallery: a third for the list, two thirds for the item turning in its view. */
+.racing-gallery .app-menu-panel {
+    width: 30%;
+}
+
+.racing-gallery .app-menu-detail.racing-gallery-detail {
+    left: 36%;
+    right: 3%;
+    top: 1.2em;
+    bottom: 2.6em;
+    display: flex;
+}
+
+.racing-gallery-view {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    border: max(0.08em, 2px) solid rgba(255, 255, 255, 0.25);
+    touch-action: none;
+    cursor: grab;
+}
+
+/* A locked item: a notice in the middle of the empty view. */
+.racing-gallery-locked {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%) var(--racing-lean);
+    text-align: center;
+    font-family: "Oswald", "Arial Narrow", sans-serif;
+    font-size: 1.3em;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+    pointer-events: none;
+}
+
+.racing-gallery-locked.racing-gallery-locked-shown {
+    display: block;
+}
+
 /* A course not unlocked in the variant: its name greyed, how to unlock it readable. */
 .racing-course-locked {
     cursor: default;

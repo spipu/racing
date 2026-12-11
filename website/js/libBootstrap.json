@@ -1,5 +1,5 @@
 {
-    "version": "v1.0329",
+    "version": "v1.0335",
     "files": {
         "assets": [
             "/assets/virtual_racing/catalog.json",
@@ -299,6 +299,8 @@
             "/js/racing/menu/courseScreen.js",
             "/js/racing/menu/carScreen.js",
             "/js/racing/menu/bestLapsScreen.js",
+            "/js/racing/menu/racingGalleryView.js",
+            "/js/racing/menu/galleryScreen.js",
             "/js/racing/menu/racingJoinFlow.js",
             "/js/racing/menu/multiplayerScreen.js",
             "/js/racing/menu/racingOptionsModal.js",

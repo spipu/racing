@@ -35,6 +35,7 @@ Built on the Spipu3D engine and the PWA core of [3d-engine](https://github.com/s
 - **Controls**: keyboard, gamepad or touch controls, chosen automatically or forced, remappable in the options.
 - **Records**: fastest lap and best race kept on the device, by course, version and car, shown and erased course by course in "Best laps", all at once in the options.
 - **Unlocks**: a course's mirrored variant opens once a race is finished on it in normal, its reversed variants once one is finished in mirrored, with any car, solo or with others; the locked courses say how to open them, the results announce what a race opened, and the options can lock everything again.
+- **Gallery**: a car once every course is finished in normal with it, a course once it is finished in its four variants, turning in 3D (the course as a scale model), turned by hand with the keyboard, a gamepad, a finger or the mouse.
 - **Menus and help**: pause menu, options in tabs (display, race, sound, multiplayer, controls), a help explaining how a race goes; in English, French, Italian and Spanish.
 - **Installable application**, usable offline.
 

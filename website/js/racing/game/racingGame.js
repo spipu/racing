@@ -270,7 +270,7 @@ class RacingGame {
         this._controls.setVirtualPadVisible(false);
         const classified = (result.classified !== false);
         const saved      = ((classified) ? this._saveRecord(null, result.raceMs, null) : Promise.resolve({newLap: false, newRace: false}));
-        const unlocked   = ((classified) ? this._finished() : Promise.resolve([]));
+        const unlocked   = ((classified) ? this._finished() : Promise.resolve({variants: [], gallery: []}));
         // The best lap was saved when it was done: the records shown are those of the race.
         Promise.all([saved, unlocked]).then(([records, opened]) => {
             if (!this._running) {
@@ -293,22 +293,25 @@ class RacingGame {
         });
     }
 
-    // The race finished, kept in the progress of this device: the variants it unlocked (none on a storage error).
+    // The race finished, kept in the progress of this device: what it unlocked (nothing on a storage error).
     _finished() {
         const selection = this._selection;
 
         return racingProgress.finish(selection.course, selection.mirror, (selection.reverse === true), selection.car).catch((error) => {
             console.warn('RacingGame - progress not saved: ' + error.message);
-            return [];
+            return {variants: [], gallery: []};
         });
     }
 
-    // "Unlocked: Bay Bridge - Mirrored, ..." or null.
+    // "Unlocked: Bay Bridge - Mirrored, Formula in the gallery" or null.
     static _unlockedText(opened) {
-        if (opened.length === 0) {
+        const names = [
+            ...opened.variants.map((entry) => RacingCourseVariants.label(racingCatalog.getCourse(entry.course).name, entry.variant.mirror, entry.variant.reverse)),
+            ...opened.gallery.map((item) => appTranslator.get('gallery.unlockedItem', {item: RacingProgress.galleryName(item)})),
+        ];
+        if (names.length === 0) {
             return null;
         }
-        const names = opened.map((entry) => RacingCourseVariants.label(racingCatalog.getCourse(entry.course).name, entry.variant.mirror, entry.variant.reverse));
 
         return appTranslator.get('race.results.unlocked', {items: new Intl.ListFormat(appTranslator.getLocale(), {type: 'conjunction'}).format(names)});
     }

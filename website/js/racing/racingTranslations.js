@@ -20,6 +20,30 @@ class RacingTranslations {
                 it: 'Giri migliori',
                 es: 'Mejores vueltas'
             },
+            'menu.gallery': {
+                fr: 'Galerie',
+                en: 'Gallery',
+                it: 'Galleria',
+                es: 'Galería'
+            },
+            'gallery.locked': {
+                fr: '???',
+                en: '???',
+                it: '???',
+                es: '???'
+            },
+            'gallery.notUnlocked': {
+                fr: 'Non débloqué',
+                en: 'Not unlocked',
+                it: 'Non sbloccato',
+                es: 'No desbloqueado'
+            },
+            'gallery.unlockedItem': {
+                fr: '{item} dans la galerie',
+                en: '{item} in the gallery',
+                it: '{item} nella galleria',
+                es: '{item} en la galería'
+            },
             'menu.multiplayer': {
                 fr: 'Multijoueur',
                 en: 'Multiplayer',
@@ -135,10 +159,10 @@ class RacingTranslations {
                 es: '¿Borrar el progreso?'
             },
             'records.clearProgressDetail': {
-                fr: 'Les variantes Miroir, Reverse et Reverse + Miroir se reverrouillent ; les meilleurs temps restent.',
-                en: 'The Mirrored, Reverse and Reverse + Mirrored variants lock again; the best times stay.',
-                it: 'Le varianti Specchiato, Reverse e Reverse + Specchiato si bloccano di nuovo; i tempi migliori restano.',
-                es: 'Las variantes Espejo, Reverse y Reverse + Espejo se bloquean de nuevo; los mejores tiempos se quedan.'
+                fr: 'Les variantes Miroir, Reverse et Reverse + Miroir et la galerie se reverrouillent ; les meilleurs temps restent.',
+                en: 'The Mirrored, Reverse and Reverse + Mirrored variants and the gallery lock again; the best times stay.',
+                it: 'Le varianti Specchiato, Reverse e Reverse + Specchiato e la galleria si bloccano di nuovo; i tempi migliori restano.',
+                es: 'Las variantes Espejo, Reverse y Reverse + Espejo y la galería se bloquean de nuevo; los mejores tiempos se quedan.'
             },
             'records.clearAllConfirm': {
                 fr: 'Effacer tous les meilleurs temps enregistrés ?',
@@ -759,10 +783,10 @@ class RacingTranslations {
                 es: 'La carrera'
             },
             'help.race.solo': {
-                fr: 'Vous roulez seul sur le circuit, contre le chronomètre : choisissez un circuit et sa variante (normal, miroir, reverse, reverse + miroir), puis une voiture et sa boîte de vitesses. Le miroir d\'un circuit s\'ouvre quand on y a terminé une course en normal, le reverse et le reverse + miroir quand on y en a terminé une en miroir.',
-                en: 'You drive alone on the course, against the clock: choose a course and its variant (normal, mirrored, reverse, reverse + mirrored), then a car and its transmission. A course\'s mirrored variant opens once a race is finished on it in normal, its reverse and reverse + mirrored once one is finished in mirrored.',
-                it: 'Corri da solo sul circuito, contro il cronometro: scegli un circuito e la sua variante (normale, specchiato, reverse, reverse + specchiato), poi una vettura e il suo cambio. Lo specchiato di un circuito si apre dopo una gara finita in normale, il reverse e il reverse + specchiato dopo una gara finita in specchiato.',
-                es: 'Corres solo en el circuito, contra el reloj: elige un circuito y su variante (normal, espejo, reverse, reverse + espejo), luego un coche y su caja de cambios. El espejo de un circuito se abre al terminar en él una carrera en normal; el reverse y el reverse + espejo, al terminar una en espejo.'
+                fr: 'Vous roulez seul sur le circuit, contre le chronomètre : choisissez un circuit et sa variante (normal, miroir, reverse, reverse + miroir), puis une voiture et sa boîte de vitesses. Le miroir d\'un circuit s\'ouvre quand on y a terminé une course en normal, le reverse et le reverse + miroir quand on y en a terminé une en miroir. La galerie montre une voiture quand tous les circuits ont été terminés en normal avec elle, et un circuit quand il a été terminé dans ses quatre variantes.',
+                en: 'You drive alone on the course, against the clock: choose a course and its variant (normal, mirrored, reverse, reverse + mirrored), then a car and its transmission. A course\'s mirrored variant opens once a race is finished on it in normal, its reverse and reverse + mirrored once one is finished in mirrored. The gallery shows a car once every course is finished in normal with it, and a course once it is finished in its four variants.',
+                it: 'Corri da solo sul circuito, contro il cronometro: scegli un circuito e la sua variante (normale, specchiato, reverse, reverse + specchiato), poi una vettura e il suo cambio. Lo specchiato di un circuito si apre dopo una gara finita in normale, il reverse e il reverse + specchiato dopo una gara finita in specchiato. La galleria mostra una vettura quando tutti i circuiti sono stati finiti in normale con essa, e un circuito quando è stato finito nelle sue quattro varianti.',
+                es: 'Corres solo en el circuito, contra el reloj: elige un circuito y su variante (normal, espejo, reverse, reverse + espejo), luego un coche y su caja de cambios. El espejo de un circuito se abre al terminar en él una carrera en normal; el reverse y el reverse + espejo, al terminar una en espejo. La galería muestra un coche cuando todos los circuitos se han terminado en normal con él, y un circuito cuando se ha terminado en sus cuatro variantes.'
             },
             'help.race.laps': {
                 fr: 'Le nombre de tours se règle dans Options > Course (5 par défaut).',

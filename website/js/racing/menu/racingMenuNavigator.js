@@ -16,6 +16,7 @@ class RacingMenuNavigator {
         this._courseScreen      = new CourseScreen(this, this._display);
         this._carScreen         = new CarScreen(this, this._display);
         this._bestLapsScreen    = new BestLapsScreen(this, this._display);
+        this._galleryScreen     = new GalleryScreen(this, this._display);
         this._multiplayerScreen = new MultiplayerScreen(this, this._display);
         this._hosted            = null;   // RacingHostedSession from "Create a race" on
         this._currentScreen     = null;
@@ -60,6 +61,10 @@ class RacingMenuNavigator {
 
     openBestLaps() {
         this._switchTo(this._bestLapsScreen);
+    }
+
+    openGallery() {
+        this._switchTo(this._galleryScreen);
     }
 
     openCourses() {
