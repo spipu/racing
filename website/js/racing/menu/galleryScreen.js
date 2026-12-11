@@ -1,6 +1,6 @@
 /**
  * The gallery (user decisions, after light-lane's): on the left the list of its items, the cars then the courses, the
- * locked ones as "???" (greyed, a notice in the view); on the right the item highlighted in 3D (RacingGalleryView).
+ * locked ones as "???" (greyed, in the view a notice and how to unlock it); on the right the item highlighted in 3D (RacingGalleryView).
  * Up / Down walk the list, Left / Right (held), the gamepad's d-pad or stick, or a finger dragged across the view turn
  * the item. The rules of the items are RacingProgress's.
  */
@@ -10,6 +10,8 @@ class GalleryScreen extends AbstractRacingMenuScreen {
 
         this._view      = null;
         this._lockedEl  = null;
+        this._hintEl    = null;
+        this._all       = [];      // every item, in the order of the list
         this._items     = [];      // the items in the order of their list entries, null where locked
         this._held      = {left: false, right: false};
         this._swipeX    = null;    // the finger's last position on the view, null while none is down
@@ -26,11 +28,14 @@ class GalleryScreen extends AbstractRacingMenuScreen {
         this._container.classList.add('racing-gallery');
         detail.classList.add('racing-gallery-detail');
         const host     = AppMenuDom.addElement(detail, 'div', 'racing-gallery-view');
-        this._lockedEl = AppMenuDom.addText(detail, 'racing-gallery-locked', appTranslator.get('gallery.notUnlocked'));
+        this._lockedEl = AppMenuDom.addElement(detail, 'div', 'racing-gallery-locked');
+        AppMenuDom.addText(this._lockedEl, 'racing-gallery-locked-title', appTranslator.get('gallery.notUnlocked'));
+        this._hintEl   = AppMenuDom.addText(this._lockedEl, 'racing-gallery-locked-hint', '');
         this._bindSwipe(host);
 
         // Every item in the list, the locked ones too: "???", greyed, nothing in the view but a notice.
-        this._items = racingProgress.galleryItems().map((item) => (racingProgress.isGalleryUnlocked(item) ? item : null));
+        this._all   = racingProgress.galleryItems();
+        this._items = this._all.map((item) => (racingProgress.isGalleryUnlocked(item) ? item : null));
         for (const item of this._items) {
             const entry = this._nav.addItemIn(listEl, ((item !== null) ? RacingProgress.galleryName(item) : appTranslator.get('gallery.locked')), () => {});
             if (item === null) {
@@ -72,7 +77,17 @@ class GalleryScreen extends AbstractRacingMenuScreen {
             return;
         }
         this._lockedEl.classList.toggle(GalleryScreen.SHOWN_CLASS, (item === null));
+        if (item === null) {
+            this._hintEl.textContent = GalleryScreen._hint(this._all[index]);
+        }
         this._view.show(item);
+    }
+
+    // How to unlock a locked item: "Finish every course in Normal with the Formula", "Finish Big Forest in every variant".
+    static _hint(item) {
+        const name = RacingProgress.galleryName(item);
+
+        return appTranslator.get(((item.kind === RacingProgress.GALLERY_CAR) ? 'gallery.hintCar' : 'gallery.hintCourse'), {item: name});
     }
 
     // Left / Right held turn the item (the list's own navigation ignores them: its entries have no value to change).

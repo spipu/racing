@@ -437,11 +437,25 @@
     transform: translateY(-50%) var(--racing-lean);
     text-align: center;
     font-family: "Oswald", "Arial Narrow", sans-serif;
+    pointer-events: none;
+}
+
+.racing-gallery-locked-title {
+    display: block;
     font-size: 1.3em;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: rgba(255, 255, 255, 0.45);
-    pointer-events: none;
+}
+
+/* How to unlock it, under the notice. */
+.racing-gallery-locked-hint {
+    display: block;
+    margin-top: 0.6em;
+    padding: 0 1.5em;
+    font-size: 0.95em;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.8);
 }
 
 .racing-gallery-locked.racing-gallery-locked-shown {

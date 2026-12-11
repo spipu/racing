@@ -38,6 +38,18 @@ class RacingTranslations {
                 it: 'Non sbloccato',
                 es: 'No desbloqueado'
             },
+            'gallery.hintCar': {
+                fr: 'Terminez tous les circuits en Normal avec la {item}',
+                en: 'Finish every course in Normal with the {item}',
+                it: 'Termina tutti i circuiti in Normale con la {item}',
+                es: 'Termina todos los circuitos en Normal con el {item}'
+            },
+            'gallery.hintCourse': {
+                fr: 'Terminez {item} dans toutes ses variantes',
+                en: 'Finish {item} in every variant',
+                it: 'Termina {item} in tutte le sue varianti',
+                es: 'Termina {item} en todas sus variantes'
+            },
             'gallery.unlockedItem': {
                 fr: '{item} dans la galerie',
                 en: '{item} in the gallery',
