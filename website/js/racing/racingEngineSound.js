@@ -18,11 +18,11 @@ class RacingEngineSound {
      * @param {boolean}     positional - another player's car, placed by setPlacement
      */
     constructor(engine, car, positional = false) {
-        const commands = RacingEngineSound.COMMANDS[car];
-        const main     = racingSound.fmVoice(commands.main);
-        const tunnel   = racingSound.fmVoice(commands.tunnel);
+        const profile = RacingCarProfiles.of(car).engine;
+        const main    = racingSound.fmVoice(profile.main);
+        const tunnel  = racingSound.fmVoice(profile.tunnel);
         this._context = engine.getContext();
-        this._law     = RacingEngineSound.LAWS[car];
+        this._profile = profile;
         this._detunes = [main.detune, tunnel.detune];
         this._word    = RacingEngineSound.IDLE;
         this._frames  = 0;
@@ -45,7 +45,7 @@ class RacingEngineSound {
             numberOfInputs:     0,
             numberOfOutputs:    1,
             outputChannelCount: [1],
-            processorOptions:   {voice: main.voice, volumes: [this._law.volume, RacingEngineSound.TUNNEL_VOLUME]},
+            processorOptions:   {voice: main.voice, volumes: [this._profile.volume, RacingEngineSound.TUNNEL_VOLUME]},
         });
         this._voice.connect(this._output);
         this._running = true;
@@ -136,12 +136,12 @@ class RacingEngineSound {
 
     // $232E, one frame.
     _step(rpm) {
-        const law  = this._law;
-        const r    = Math.max(0, Math.trunc(rpm));
-        const goal = Math.min((law.shifts.reduce((sum, shift) => (sum + (r >> shift)), 0) + RacingEngineSound.IDLE), law.max);
-        let word   = ((goal + this._word) >>> 1);
-        if (word > law.max) {
-            word = law.max;
+        const profile = this._profile;
+        const r       = Math.max(0, Math.trunc(rpm));
+        const goal    = Math.min((profile.shifts.reduce((sum, shift) => (sum + (r >> shift)), 0) + RacingEngineSound.IDLE), profile.max);
+        let word      = ((goal + this._word) >>> 1);
+        if (word > profile.max) {
+            word = profile.max;
         }
         if (word <= RacingEngineSound.IDLE) {
             word = RacingEngineSound.IDLE;
@@ -179,15 +179,3 @@ RacingEngineSound.TUNNEL_VOLUME   = 14;
 RacingEngineSound.GLIDE_S         = 0.008;
 // The change of an other car's level or side that is applied: a frame's drift under it is not heard.
 RacingEngineSound.PLACEMENT_STEP  = 0.005;
-// Sound commands of the engine and of its tunnel copy by car ($4CB8, $232A).
-RacingEngineSound.COMMANDS = {
-    formula:   {main: 'A2', tunnel: 'AF'},
-    stock:     {main: 'A0', tunnel: 'AD'},
-    prototype: {main: 'A1', tunnel: 'AE'},
-};
-// Rpm shifts of the frequency word, its cap, the track volume ($2372 through $8789).
-RacingEngineSound.LAWS = {
-    formula:   {shifts: [4, 5, 6, 8], max: 0x21D0, volume: 15},
-    stock:     {shifts: [5, 7, 8],    max: 0x1E00, volume: 16},
-    prototype: {shifts: [4, 5, 6],    max: 0x21A0, volume: 16},
-};

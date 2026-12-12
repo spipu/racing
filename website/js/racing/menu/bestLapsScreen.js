@@ -8,7 +8,7 @@
  * of the options. A course not unlocked in the variant is greyed, without a
  * cross (RacingProgress).
  */
-class BestLapsScreen extends AbstractRacingMenuScreen {
+class BestLapsScreen extends AbstractVariantListScreen {
     /**
      * @param {RacingMenuNavigator} navigator
      * @param {AppMenuDisplay}      display
@@ -16,15 +16,18 @@ class BestLapsScreen extends AbstractRacingMenuScreen {
     constructor(navigator, display) {
         super(navigator, display);
 
-        this._listEl      = null;
-        this._markVariant = null;
-        this._variant     = null;
+        this._cells = new Map();   // course and car → the cell of its best lap, for the variant shown
     }
 
     _build() {
-        const {panel, listEl} = this._buildPanel(appTranslator.get('menu.bestLaps'));
+        this._buildVariantList('menu.bestLaps');
+    }
 
-        // Above the list: it stays in view while the list scrolls.
+    _onBack() {
+        this._navigator.showMainMenu();
+    }
+
+    _addListHeader(panel, listEl) {
         const header = document.createElement('div');
         header.className = 'racing-best-laps-row racing-best-laps-header';
         panel.insertBefore(header, listEl);
@@ -33,47 +36,35 @@ class BestLapsScreen extends AbstractRacingMenuScreen {
             AppMenuDom.addText(header, 'racing-best-laps-time', car.name);
         }
         AppMenuDom.addText(header, 'racing-best-laps-reset', '');
-
-        this._listEl      = listEl;
-        this._markVariant = this._addVariantRow(panel, (variant) => this._showVariant(variant));
-        this._showVariant(RacingCourseVariants.ALL[0]);
     }
 
-    _onBack() {
-        this._navigator.showMainMenu();
+    _beginRows() {
+        this._cells = new Map();
     }
 
-    // The rows of the variant, on the entry selected before; the focus stays on a bottom button that has it.
-    _showVariant(variant) {
-        const cars     = racingCatalog.getCars();
-        const cells    = new Map();
-        const selected = Math.max(0, this._nav.getSelectedIndex());
-
-        this._variant = variant;
-        this._clearList(this._listEl);
-        let crosses = 0;
-        for (const course of racingCatalog.getCourses()) {
-            const row = AppMenuDom.addElement(this._listEl, 'div', 'app-menu-item racing-best-laps-row');
-            AppMenuDom.addText(row, 'app-menu-item-label racing-best-laps-course', course.name);
-            for (const car of cars) {
-                cells.set(BestLapsScreen._key(course.code, car.code), AppMenuDom.addText(row, 'racing-best-laps-time', RacingTime.NONE));
-            }
-            if (!racingProgress.isUnlocked(course.code, variant)) {
-                row.classList.add('app-menu-item-disabled');
-                AppMenuDom.addText(row, 'racing-best-laps-reset', '');
-                continue;
-            }
-            const crossIndex = crosses++;
-            const reset      = AppMenuDom.addDeleteButton(row, appTranslator.get('records.resetCourse'), () => this._confirmClear(course));
-            reset.classList.add('racing-best-laps-reset');
-            this._nav.addButtonItem(reset);
-            // The cross stops its own click: a click on the row is the rest of it, which only selects.
-            row.addEventListener('click', () => this._nav.selectIndex(crossIndex));
-            row.addEventListener('mousemove', () => this._nav.selectIndex(crossIndex));
+    _addCourseRow(course, variant, unlocked, entryIndex) {
+        const row = AppMenuDom.addElement(this._listEl, 'div', 'app-menu-item racing-best-laps-row');
+        AppMenuDom.addText(row, 'app-menu-item-label racing-best-laps-course', course.name);
+        for (const car of racingCatalog.getCars()) {
+            this._cells.set(BestLapsScreen._key(course.code, car.code), AppMenuDom.addText(row, 'racing-best-laps-time', RacingTime.NONE));
         }
-        this._markVariant(variant);
-        this._nav.restoreIndex(Math.min(selected, Math.max(0, (crosses - 1))));
-        this._fill(cells, variant);
+        if (!unlocked) {
+            row.classList.add('app-menu-item-disabled');
+            AppMenuDom.addText(row, 'racing-best-laps-reset', '');
+            return false;
+        }
+        const reset = AppMenuDom.addDeleteButton(row, appTranslator.get('records.resetCourse'), () => this._confirmClear(course));
+        reset.classList.add('racing-best-laps-reset');
+        this._nav.addButtonItem(reset);
+        // The cross stops its own click: a click on the row is the rest of it, which only selects.
+        row.addEventListener('click', () => this._nav.selectIndex(entryIndex));
+        row.addEventListener('mousemove', () => this._nav.selectIndex(entryIndex));
+
+        return true;
+    }
+
+    _endRows(variant) {
+        this._fill(this._cells, variant);
     }
 
     // The best lap of each course and car of the variant, once read; a list switched meanwhile is left alone.

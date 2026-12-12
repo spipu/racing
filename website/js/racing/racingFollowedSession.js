@@ -41,7 +41,7 @@ class RacingFollowedSession {
             this._game.leaveRace();
             this._game = null;
         }
-        const selection = {course: level.course, mirror: level.mirror, reverse: (level.reverse === true), car: level.car, gearbox: level.gearbox};
+        const selection = {course: level.course, mirror: level.mirror, reverse: level.reverse, car: level.car, gearbox: level.gearbox};
         const game      = new RacingGame(this._navigator, selection, null, this);
         game.getRole().prepareLevel(level);
         game.getRole().follow((event) => game.getPresentation().playTurnEvent(event), (next) => this.join(next),

@@ -14,12 +14,14 @@
 class RacingGame {
     /**
      * @param {RacingMenuNavigator} navigator
-     * @param {{course: string, mirror: boolean, car: string, gearbox: string}} selection
+     * @param {{course: string, mirror: boolean, reverse: boolean, car: string, gearbox: string}} selection - its flags
+     *        made booleans here once (a level read from the network may lack one)
      * @param {RacingHostedSession|null}   hosted   - the session this device hosts, null for a race alone
      * @param {RacingFollowedSession|null} followed - the session this device follows, null for a race of its own
      */
     constructor(navigator, selection, hosted = null, followed = null) {
         const sub = ((followed !== null) ? followed.getSession() : null);
+        selection = {...selection, mirror: (selection.mirror === true), reverse: (selection.reverse === true)};
 
         this._navigator       = navigator;
         this._selection       = selection;
@@ -31,6 +33,8 @@ class RacingGame {
         this._turnEvents      = new RacingTurnEvents();
         this._role            = ((sub !== null) ? new RacingSubRole(this._roster, sub) : new RacingMainRole(this._roster, this._turnEvents));
         this._presentation    = new RacingPresentation(selection);
+        this._raceRecords     = new RacingRaceRecords(selection);
+        this._raceLabels      = new RacingRaceLabels(selection);
         this._level           = null;    // {course, mirror, car, gearbox, laps} of the race, as the subs build it
         this._controls        = null;
         this._commandSampler  = null;
@@ -52,54 +56,33 @@ class RacingGame {
      * @param {object|null} level - on a sub, the main's race: its levelLoad message ({laps, players, ...})
      */
     async start(level = null) {
-        const base      = RacingGame.ASSETS;
-        const selection = this._selection;
-        const sky       = (base + 'skies/' + selection.course + '.png');
-        // The record of this device, none before a first lap (no record of the original: user decision).
-        const stored = (racingBestTimes.isReady() ? racingBestTimes.get(selection.course, selection.mirror, selection.reverse, selection.car).catch(() => null) : Promise.resolve(null));
-        // The sky is checked here: the texture loader has no error path, a missing image would hang the race.
-        const [courseFile, cars, palettes, raceFile, physics, gridsFile, , best] = await Promise.all([
-            appBootstrap.fetchJsonAsync(base + 'courses/' + selection.course + '.json'),
-            appBootstrap.fetchJsonAsync(base + 'cars.json'),
-            appBootstrap.fetchJsonAsync(base + 'palettes.json'),
-            appBootstrap.fetchJsonAsync(base + 'race.json'),
-            appBootstrap.fetchJsonAsync(base + 'physics.json'),
-            appBootstrap.fetchJsonAsync(base + 'multiplayer_grids.json'),
-            appBootstrap.fetchAsync(sky),
-            stored,
-            racingSound.loadAsync()
-        ]);
+        const selection      = this._selection;
+        const multiplayer    = this._multiplayer;
+        const [data, record] = await Promise.all([RacingRaceLoader.load(selection, multiplayer), this._raceRecords.storedRecord()]);
         // Left during the load (the main sent another race, the session ended): it is never built.
         if (this._left) {
             return;
         }
-        // Driven the other way: the data reversed from the normal course's (RacingReversedCourse).
-        const reversed = ((selection.reverse === true)
-            ? RacingReversedCourse.of(selection.course, racingCatalog.getCourseIndex(selection.course), courseFile, raceFile, gridsFile)
-            : {course: courseFile, race: raceFile, grids: gridsFile});
-        const {course, race, grids: multiplayerGrids} = reversed;
-
-        const multiplayer = this._multiplayer;
-        const laps        = ((level !== null) ? level.laps : ((multiplayer) ? racingSettings.getMultiplayerLaps() : racingSettings.getSoloLaps()));
-        const slots       = ((multiplayer) ? Array.from({length: RacingHostedSession.CAPACITY}, (unused, i) => (i + RacingPlayer.MAIN_ID)) : [RacingGame.LOCAL_PLAYER_ID]);
+        const laps  = ((level !== null) ? level.laps : ((multiplayer) ? racingSettings.getMultiplayerLaps() : racingSettings.getSoloLaps()));
+        const slots = ((multiplayer) ? Array.from({length: RacingHostedSession.CAPACITY}, (unused, i) => (i + RacingPlayer.MAIN_ID)) : [RacingGame.LOCAL_PLAYER_ID]);
         // A sub holds every player of the main's race, posed by its states.
         for (const player of ((level !== null) ? level.players : [])) {
             if (this._roster.getById(player.id) === null) {
                 this._roster.add(new RacingPlayer(player.id));
             }
         }
-        this._level = {course: selection.course, mirror: selection.mirror, reverse: (selection.reverse === true), car: selection.car, gearbox: selection.gearbox, laps: laps};
+        this._level = {course: selection.course, mirror: selection.mirror, reverse: selection.reverse, car: selection.car, gearbox: selection.gearbox, laps: laps};
         loader.reset();
         loader.beginBatch();
+        const {course, cars, palettes, race, physics, multiplayerGrids, courseIndex, collision, pitBoxes} = data;
         this._presentation.setOutcome(this._role.getOutcome()).setNicknames((id) => this._role.getNickname(id))
-            .build({course, cars, palettes, race, physics, roster: this._roster, slots, multiplayer});
-        const manual = (selection.gearbox === RacingMenuNavigator.GEARBOX_MANUAL);
-        this._role.adoptRace({course, race, physics, multiplayerGrids, selection, manual, multiplayer, laps, lapJingles: racingSound.laps},
-            (result) => this._guard(this._finish, result), (lap) => this._saveRecord(lap.lapMs, null, lap.checkpointsMs));
-        const noSplits = new Array(RacingRaceControl.CHECKPOINTS).fill(null);
-        this._role.enterRace((((best !== null) && (best.lapMs !== null)) ? {lapMs: best.lapMs, checkpointsMs: (best.checkpointsMs ?? noSplits)} : null));
+            .build({course, cars, palettes, race, physics, pitBoxes, roster: this._roster, slots, multiplayer});
+        const manual = RacingGearbox.isManual(selection.gearbox);
+        this._role.adoptRace({race, physics, multiplayerGrids, courseIndex, collision, pitBoxes, selection, manual, multiplayer, laps, lapJingles: racingSound.laps},
+            (result) => this._guard(this._finish, result), (lap) => this._raceRecords.saveRecord(lap.lapMs, null, lap.checkpointsMs));
+        this._role.enterRace(record);
 
-        const skyId = loader.textures().load(sky);
+        const skyId = loader.textures().load(data.sky);
         // Called from the image load: an error there would not reach the promise of start().
         loader.setCallback(() => {
             loader.clearCallback();
@@ -187,7 +170,7 @@ class RacingGame {
             this._presentation.setForcedRenderer(RacingGame.SESSION_RENDERER);
         }
         this._presentation.showRace(skyId, this._roster.getLocal());
-        this._controls       = new RacingControls(this._presentation.getDisplay(), (this._selection.gearbox === RacingMenuNavigator.GEARBOX_MANUAL));
+        this._controls       = new RacingControls(this._presentation.getDisplay(), RacingGearbox.isManual(this._selection.gearbox));
         this._commandSampler = new RacingCommandSampler(this._controls);
         this._presentation.bindControls(this._controls);
         this._running        = true;
@@ -233,7 +216,7 @@ class RacingGame {
             .setOnRestart(((this._role.restartsRace()) ? () => this._restart() : null))
             .setOnQuit(() => this.quit())
             .setSessionContext((this._hosted !== null) ? this._hosted.pauseContext() : null)
-            .show(() => this._pauseHeader());
+            .show(() => this._raceLabels.pauseHeader());
     }
 
     // The settings changed in the pause apply on resume, a renderer change on the next live frame.
@@ -270,14 +253,14 @@ class RacingGame {
         this._presentation.showResults();
         this._controls.setVirtualPadVisible(false);
         const classified = (result.classified !== false);
-        const saved      = ((classified) ? this._saveRecord(null, result.raceMs, null) : Promise.resolve({newLap: false, newRace: false}));
-        const unlocked   = ((classified) ? this._finished() : Promise.resolve({variants: [], gallery: []}));
+        const saved      = ((classified) ? this._raceRecords.saveRecord(null, result.raceMs, null) : Promise.resolve(RacingRaceRecords.NO_RECORD));
+        const unlocked   = ((classified) ? this._raceRecords.finish() : Promise.resolve(RacingRaceRecords.NOTHING_UNLOCKED));
         // The best lap was saved when it was done: the records shown are those of the race.
         Promise.all([saved, unlocked]).then(([records, opened]) => {
             if (!this._running) {
                 return;
             }
-            const header = {...this._resultsTitle(), unlocked: RacingGame._unlockedText(opened)};
+            const header = this._raceLabels.resultsHeader(opened);
             if (this._multiplayer) {
                 this._showStandings(header);
                 return;
@@ -294,29 +277,6 @@ class RacingGame {
         });
     }
 
-    // The race finished, kept in the progress of this device: what it unlocked (nothing on a storage error).
-    _finished() {
-        const selection = this._selection;
-
-        return racingProgress.finish(selection.course, selection.mirror, (selection.reverse === true), selection.car).catch((error) => {
-            console.warn('RacingGame - progress not saved: ' + error.message);
-            return {variants: [], gallery: []};
-        });
-    }
-
-    // "Unlocked: Bay Bridge - Mirrored, Formula in the gallery" or null.
-    static _unlockedText(opened) {
-        const names = [
-            ...opened.variants.map((entry) => RacingCourseVariants.label(racingCatalog.getCourse(entry.course).name, entry.variant.mirror, entry.variant.reverse)),
-            ...opened.gallery.map((item) => appTranslator.get('gallery.unlockedItem', {item: RacingProgress.galleryName(item)})),
-        ];
-        if (names.length === 0) {
-            return null;
-        }
-
-        return appTranslator.get('race.results.unlocked', {items: new Intl.ListFormat(appTranslator.getLocale(), {type: 'conjunction'}).format(names)});
-    }
-
     // The main presses on once the race is over; a sub waits for it.
     _showStandings(header) {
         this._resultsDisplay = new AppMenuDisplay('screen').init(true);
@@ -324,37 +284,7 @@ class RacingGame {
         if (this._role.restartsRace()) {
             this._results.setActions(() => this._restart(), () => this._toCourses(), () => this.quit());
         }
-        this._results.show(header, () => this._standings());
-    }
-
-    // The standings as the modal shows them, from what every device has: the races, the end of the race, the lobby.
-    _standings() {
-        const outcome = this._role.getOutcome();
-        const onTrack = this._roster.getAll().filter((player) => (player.getRace() !== null));
-        const rows    = outcome.standings(onTrack).map((entry, index) => {
-            const race     = entry.race;
-            const finished = ((race !== null) && race.finished && !race.stopped);
-            let status     = RacingStandingsModal.RACING;
-            if (race === null) {
-                status = RacingStandingsModal.ABANDON;
-            } else if (finished) {
-                status = RacingStandingsModal.FINISHED;
-            } else if (race.stopped) {
-                status = RacingStandingsModal.STOPPED;
-            }
-            return {
-                place:     ((race !== null) ? (index + 1) : null),
-                nickname:  this._role.getNickname(entry.id),
-                color:     RacingCarColors.cssOfSlot(entry.id),
-                status:    status,
-                raceMs:    ((race !== null) ? RacingRaceControl.raceMs(race) : null),
-                bestLapMs: (((race !== null) && (race.lapTimes.length > 0)) ? Math.min(...race.lapTimes) : null),
-                laps:      ((race !== null) ? race.lapTimes.length : 0),
-                own:       (entry.id === this._roster.getLocal().getId())
-            };
-        });
-
-        return {rows: rows, over: outcome.over};
+        this._results.show(header, () => this._role.getOutcome().standingRows(this._roster, (id) => this._role.getNickname(id)));
     }
 
     // The subs wait in the lobby while the main picks the next course.
@@ -364,41 +294,11 @@ class RacingGame {
         this._navigator.endRaceToCourses();
     }
 
-    // Into the best times of this device: a lap as soon as it beats the record, the race time at the finish.
-    _saveRecord(lapMs, raceMs, checkpointsMs) {
-        const selection = this._selection;
-        if (!racingBestTimes.isReady()) {
-            return Promise.resolve({newLap: false, newRace: false});
-        }
-
-        return racingBestTimes.record(selection.course, selection.mirror, selection.reverse, selection.car, lapMs, raceMs, checkpointsMs).catch((error) => {
-            console.warn('RacingGame - best times not saved: ' + error.message);
-            return {newLap: false, newRace: false};
-        });
-    }
-
     _closeResults() {
         this._results.close();
         this._resultsDisplay.destroy();
         this._results        = null;
         this._resultsDisplay = null;
-    }
-
-    // The course in its variant, finished, then the car and its gearbox as the pause names them.
-    _resultsTitle() {
-        const course = RacingCourseVariants.label(racingCatalog.getCourse(this._selection.course).name, this._selection.mirror, this._selection.reverse);
-
-        return {
-            title:    appTranslator.get('race.results.title', {course: course}),
-            subtitle: this._carLabel()
-        };
-    }
-
-    // "Formula - Automatic": the car and its gearbox.
-    _carLabel() {
-        const car = racingCatalog.getCars().find((entry) => (entry.code === this._selection.car)).name;
-
-        return appTranslator.get('race.carGearbox', {car: car, gearbox: appTranslator.get('value.gearbox.' + this._selection.gearbox)});
     }
 
     _closePause() {
@@ -412,18 +312,6 @@ class RacingGame {
     _restart() {
         this._teardown();
         this._navigator.startRace(this._selection);
-    }
-
-    _pauseHeader() {
-        const variant = RacingCourseVariants.of(this._selection.mirror, this._selection.reverse);
-
-        return {
-            title:     racingCatalog.getCourse(this._selection.course).name,
-            subtitles: [
-                appTranslator.get(variant.labelCode),
-                this._carLabel()
-            ]
-        };
     }
 
     // Any error of the race stops it and brings the menus back with the error.
@@ -464,7 +352,7 @@ class RacingGame {
             requestAnimationFrame(this._animateCallback);
             return;
         }
-        const ticks = (engine.getDeltaTime() / RacingGame.TICK_MS);
+        const ticks = (engine.getDeltaTime() / RacingUnits.TICK_MS);
         // Collected every frame; the role samples the command when its turn needs it.
         this._commandSampler.collect();
         this._presentation.readViewToggles();
@@ -477,19 +365,7 @@ class RacingGame {
     }
 }
 
-RacingGame.ASSETS                        = '/assets/virtual_racing/';
-RacingGame.SCENERY_UNITS_PER_METRE       = 32;
-RacingGame.SCENERY_UNITS_PER_ENTITY_UNIT = 2;
-RacingGame.HEIGHT_UNITS_PER_SCENERY_UNIT = 8;
-RacingGame.CAR_UNITS_PER_SCENERY_UNIT    = 32;
-RacingGame.ANGLE_UNITS                   = 65536;
-RacingGame.TICK_MS                       = 50;
-RacingGame.MS_PER_SECOND                 = 1000;
-RacingGame.VIRTUAL_WIDTH                 = 1920;
-RacingGame.VIRTUAL_HEIGHT                = 1080;
-RacingGame.METRES_PER_ENTITY_UNIT        = (RacingGame.SCENERY_UNITS_PER_ENTITY_UNIT / RacingGame.SCENERY_UNITS_PER_METRE);
-RacingGame.METRES_PER_HEIGHT_UNIT        = (1 / (RacingGame.HEIGHT_UNITS_PER_SCENERY_UNIT * RacingGame.SCENERY_UNITS_PER_METRE));
-RacingGame.LOCAL_PLAYER_ID               = RacingPlayer.MAIN_ID;
+RacingGame.LOCAL_PLAYER_ID      = RacingPlayer.MAIN_ID;
 // A multiplayer session renders with WebGL, as doom_js.
-RacingGame.SESSION_RENDERER              = 'webgl';
-RacingGame.FROZEN_DISPLAY_CLASS          = 'racing-menu-frozen';
+RacingGame.SESSION_RENDERER     = 'webgl';
+RacingGame.FROZEN_DISPLAY_CLASS = 'racing-menu-frozen';

@@ -49,13 +49,6 @@ class RacingCourseObjects {
     }
 
     /**
-     * @returns {Instance[]} every image of every part
-     */
-    getAllInstances() {
-        return this._objects.flatMap((object) => object.parts.flatMap((part) => part.instances));
-    }
-
-    /**
      * @returns {Instance[]} the instances to draw: the current image of each part
      */
     getInstances() {
@@ -112,15 +105,15 @@ class RacingCourseObjects {
     _part(converter, models, part, carScale, mirrorModel, turned) {
         const scale  = (carScale * ((part.scale === 0) ? 1 : (part.scale / RacingCourseObjects.SCALE_ONE)));
         const angles = part.angles.map((value) => ((value * 360) / RacingCourseObjects.TURN));
-        const height = RacingGame.METRES_PER_HEIGHT_UNIT;
+        const height = RacingUnits.METRES_PER_HEIGHT_UNIT;
         const place  = ((part.position === undefined) ? null : [part.position[0], part.position[2]]);
         let yaw      = -angles[RacingCourseObjects.YAW];
         if (turned && (place !== null)) {
             const [cx, cz] = RacingCourseObjects._boxCentre(models[part.frames[0]], scale);
             const radians  = ((yaw * Math.PI) / 180);
             // The engine turns a point by its yaw as (x cos + z sin, -x sin + z cos) (Matrix.rotationY).
-            place[0] += ((2 * ((cx * Math.cos(radians)) + (cz * Math.sin(radians)))) / RacingGame.METRES_PER_ENTITY_UNIT);
-            place[1] += ((2 * ((cz * Math.cos(radians)) - (cx * Math.sin(radians)))) / RacingGame.METRES_PER_ENTITY_UNIT);
+            place[0] += ((2 * ((cx * Math.cos(radians)) + (cz * Math.sin(radians)))) / RacingUnits.METRES_PER_ENTITY_UNIT);
+            place[1] += ((2 * ((cz * Math.cos(radians)) - (cx * Math.sin(radians)))) / RacingUnits.METRES_PER_ENTITY_UNIT);
             yaw      += RacingCourseObjects.HALF_TURN_DEGREES;
         }
 
@@ -133,9 +126,9 @@ class RacingCourseObjects {
             instances:  [],
             frameTicks: (part.frameTicks ?? 0),
             position:   ((place === null) ? null : [
-                (place[0] * RacingGame.METRES_PER_ENTITY_UNIT * this._side),
+                (place[0] * RacingUnits.METRES_PER_ENTITY_UNIT * this._side),
                 (part.position[1] * height),
-                (place[1] * RacingGame.METRES_PER_ENTITY_UNIT)
+                (place[1] * RacingUnits.METRES_PER_ENTITY_UNIT)
             ]),
             offset:     ((part.offset === undefined) ? null : [(part.offset[0] * height * this._side), (part.offset[1] * height), (part.offset[2] * height)]),
             yaw:        (yaw * this._side),

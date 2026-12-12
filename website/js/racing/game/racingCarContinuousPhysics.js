@@ -37,7 +37,7 @@ class RacingCarContinuousPhysics extends RacingCarPhysics {
         let press = input;
         while (left > 0) {
             // A step never straddles two original ticks: their start and end rules fall on the boundary.
-            const boundary = (Math.floor(this._clock + RacingCarContinuousPhysics.EPSILON) + 1);
+            const boundary = (RacingUnits.wholeTicks(this._clock) + 1);
             this._t = Math.min(left, RacingCarContinuousPhysics.MAX_STEP, (boundary - this._clock));
             left   -= this._t;
             this._keepTickStart();
@@ -53,7 +53,7 @@ class RacingCarContinuousPhysics extends RacingCarPhysics {
 
     // The values an original tick reads from the tick before, kept as they were when this tick began.
     _keepTickStart() {
-        const index = Math.floor(this._clock + RacingCarContinuousPhysics.EPSILON);
+        const index = RacingUnits.wholeTicks(this._clock);
         this._tickBegins = (index !== this._tickIndex);
         if (!this._tickBegins) {
             return;
@@ -82,7 +82,7 @@ class RacingCarContinuousPhysics extends RacingCarPhysics {
     _atTickEnd() {
         const end = (this._clock + this._t);
 
-        return (Math.floor(end + RacingCarContinuousPhysics.EPSILON) > Math.floor(this._clock + RacingCarContinuousPhysics.EPSILON));
+        return (RacingUnits.wholeTicks(end) > RacingUnits.wholeTicks(this._clock));
     }
 
     // Inside a tick a wall only holds the car back, the move kept aside; at the end of the tick the car is where the
@@ -143,8 +143,8 @@ class RacingCarContinuousPhysics extends RacingCarPhysics {
     // Share of the step's tick left after the step, over the step's length.
     _tickRemainder() {
         const end   = (this._clock + this._t);
-        const share = (end - Math.floor(end + RacingCarContinuousPhysics.EPSILON));
-        const left  = ((share < RacingCarContinuousPhysics.EPSILON) ? 0 : (1 - share));
+        const share = (end - RacingUnits.wholeTicks(end));
+        const left  = ((share < RacingUnits.TICK_EPSILON) ? 0 : (1 - share));
 
         return (left / this._t);
     }
@@ -161,21 +161,21 @@ class RacingCarContinuousPhysics extends RacingCarPhysics {
     _countDown(value) {
         const left = (value - this._t);
 
-        return ((left < RacingCarContinuousPhysics.EPSILON) ? 0 : left);
+        return ((left < RacingUnits.TICK_EPSILON) ? 0 : left);
     }
 
     // The original zeroes it at the start of its last tick: from the first step of that tick on.
     _endCountDown(value) {
         const left = (value - this._t);
 
-        return ((left <= ((1 - this._t) + RacingCarContinuousPhysics.EPSILON)) ? 0 : left);
+        return ((left <= ((1 - this._t) + RacingUnits.TICK_EPSILON)) ? 0 : left);
     }
 
     // No more 16-bit words, but shares of a tick summed back to a whole value come back to it (9.333 x 3 is 28).
     _word(value) {
         const whole = Math.round(value);
 
-        return ((Math.abs(value - whole) < RacingCarContinuousPhysics.EPSILON) ? whole : value);
+        return ((Math.abs(value - whole) < RacingUnits.TICK_EPSILON) ? whole : value);
     }
 
     _angle(value) {
@@ -242,6 +242,5 @@ RacingCarContinuousPhysics.MAX_TURN   = 8192;
 // Read by a tick as the tick before left them (RacingCarPhysics._lastTick).
 RacingCarContinuousPhysics.LAST_TICK_FIELDS = ['mode', 'throttle', 'brake', 'displaySpeed', 'offRoadWheels', 'sliding', 'probeHeights', 'probeFlags', 'slipInput', 'yawGain', 'slip', 'rpm', 'gear', 'x', 'z', 'heading'];
 // Below it a share of a tick is a rounding error.
-RacingCarContinuousPhysics.EPSILON    = 1e-6;
 // Column of the crash table holding the lift, a length.
 RacingCarContinuousPhysics.CRASH_LIFT = 0;

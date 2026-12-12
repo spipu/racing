@@ -98,13 +98,7 @@ class RacingHostedSession {
             cancel();
             return;
         }
-        RacingHostedSession.confirmStop(this._display, cancel);
-    }
-
-    // The question the menus ask before a session stops: its players are disconnected.
-    static confirmStop(display, onStop) {
-        return new AppMenuModal(display).confirm(appTranslator.get('multiplayer.pause.stopConfirm'), onStop,
-            null, null, false, appTranslator.get('multiplayer.pause.stopDetail'));
+        RacingMultiplayerModal.confirmStop(this._display, cancel);
     }
 
     _closeStartLobby() {

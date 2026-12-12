@@ -40,7 +40,7 @@ const ROOT_DIR     = path.resolve(__dirname, '..');
 const WEBSITE_DIR  = path.join(ROOT_DIR, 'website');
 // Recorded for the camera transitions (project notes race.md): the car waits on the grid.
 const NOT_PHYSICS  = ['views', 'views_3button'];
-const SOURCES      = ['js/racing/game/racingCourseCollision.js', 'js/racing/game/racingCarPhysics.js', 'js/racing/game/racingCarContinuousPhysics.js'];
+const SOURCES      = ['js/racing/racingUnits.js', 'js/racing/game/racingCourseCollision.js', 'js/racing/game/racingCarPhysics.js', 'js/racing/game/racingCarContinuousPhysics.js'];
 // Fields set from the trace but not compared (driven by systems not ported).
 const INPUT_ONLY = ['maxSpeed', 'speedState', 'raceFlags'];
 // Variant of the pit stop ($C07A).

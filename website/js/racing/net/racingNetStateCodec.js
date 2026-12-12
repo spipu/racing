@@ -168,43 +168,50 @@ class RacingNetStateCodec {
 
     static _writeEvent(w, event) {
         w.u8(RacingNetStateCodec._index(RacingNetStateCodec.EVENT_TYPES, event.type)).u8(event.playerId);
-        if (event.type === RacingTurnEvents.SOUND) {
-            w.ascii(event.command);
-            return;
+        switch (event.type) {
+            case RacingTurnEvents.SOUND:
+                w.ascii(event.command);
+                return;
+            case RacingTurnEvents.LAP_RECORD:
+                // A split the lap went without (a checkpoint missed) travels as NaN.
+                if (event.checkpointsMs.length !== RacingRaceControl.CHECKPOINTS) {
+                    throw new RangeError('A lap record has ' + RacingRaceControl.CHECKPOINTS + ' splits');
+                }
+                w.f32(event.lapMs);
+                for (const ms of event.checkpointsMs) {
+                    w.f32(ms ?? NaN);
+                }
+                return;
+            case RacingTurnEvents.CREW_STARTED:
+                for (const value of [...event.delays, ...event.speeds]) {
+                    w.f32(value);
+                }
+                return;
         }
-        if (event.type === RacingTurnEvents.LAP_RECORD) {
-            // A split the lap went without (a checkpoint missed) travels as NaN.
-            if (event.checkpointsMs.length !== RacingRaceControl.CHECKPOINTS) {
-                throw new RangeError('A lap record has ' + RacingRaceControl.CHECKPOINTS + ' splits');
-            }
-            w.f32(event.lapMs);
-            for (const ms of event.checkpointsMs) {
-                w.f32(ms ?? NaN);
-            }
-            return;
-        }
-        for (const value of [...event.delays, ...event.speeds]) {
-            w.f32(value);
-        }
+        throw new RangeError('No layout for an event ' + event.type);
     }
 
     static _readEvent(r) {
         const type     = RacingNetStateCodec._code(RacingNetStateCodec.EVENT_TYPES, r.u8());
         const playerId = r.u8();
-        if (type === RacingTurnEvents.SOUND) {
-            return {type: type, playerId: playerId, command: r.ascii()};
-        }
-        if (type === RacingTurnEvents.LAP_RECORD) {
-            const lapMs  = r.f32();
-            const splits = Array.from({length: RacingRaceControl.CHECKPOINTS}, () => r.f32());
+        switch (type) {
+            case RacingTurnEvents.SOUND:
+                return {type: type, playerId: playerId, command: r.ascii()};
+            case RacingTurnEvents.LAP_RECORD: {
+                const lapMs  = r.f32();
+                const splits = Array.from({length: RacingRaceControl.CHECKPOINTS}, () => r.f32());
 
-            return {type: type, playerId: playerId, lapMs: lapMs, checkpointsMs: splits.map((ms) => (Number.isNaN(ms) ? null : ms))};
-        }
-        const count  = RacingPitCrewSchedule.MECHANICS;
-        const delays = Array.from({length: count}, () => r.f32());
-        const speeds = Array.from({length: count}, () => r.f32());
+                return {type: type, playerId: playerId, lapMs: lapMs, checkpointsMs: splits.map((ms) => (Number.isNaN(ms) ? null : ms))};
+            }
+            case RacingTurnEvents.CREW_STARTED: {
+                const count  = RacingPitCrewSchedule.MECHANICS;
+                const delays = Array.from({length: count}, () => r.f32());
+                const speeds = Array.from({length: count}, () => r.f32());
 
-        return {type: type, playerId: playerId, delays: delays, speeds: speeds};
+                return {type: type, playerId: playerId, delays: delays, speeds: speeds};
+            }
+        }
+        throw new RangeError('No layout for an event ' + type);
     }
 
     // A value out of its table is a state this version cannot send.
@@ -251,7 +258,14 @@ RacingNetStateCodec.OUTCOME_COUNTDOWN   = 1;
 RacingNetStateCodec.OUTCOME_OVER        = 2;
 
 // The code byte of each value: its rank in the table, fixed.
-RacingNetStateCodec.START_SIGNS   = [null, 3, 2, 1, RacingRaceControl.SIGN_GO, RacingRaceControl.SIGN_READY];
+RacingNetStateCodec.START_SIGNS   = [
+    null,
+    RacingRaceControl.SIGN_THREE,
+    RacingRaceControl.SIGN_TWO,
+    RacingRaceControl.SIGN_ONE,
+    RacingRaceControl.SIGN_GO,
+    RacingRaceControl.SIGN_READY
+];
 RacingNetStateCodec.LIGHTS        = [null, RacingRaceControl.LIGHTS_OFF, RacingRaceControl.LIGHTS_RED, RacingRaceControl.LIGHTS_GREEN];
-RacingNetStateCodec.MESSAGE_KINDS = ['lapTime', 'bestLap', 'fastestLap'];
+RacingNetStateCodec.MESSAGE_KINDS = [RacingRaceControl.MESSAGE_LAP_TIME, RacingRaceControl.MESSAGE_BEST_LAP, RacingRaceControl.MESSAGE_FASTEST_LAP];
 RacingNetStateCodec.EVENT_TYPES   = [RacingTurnEvents.SOUND, RacingTurnEvents.CREW_STARTED, RacingTurnEvents.LAP_RECORD];

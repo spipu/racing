@@ -57,6 +57,8 @@ class RacingCatalog {
     }
 }
 
-RacingCatalog.URL = '/assets/virtual_racing/catalog.json';
+// Where the exported data of the game is served.
+RacingCatalog.ASSETS = '/assets/virtual_racing/';
+RacingCatalog.URL    = (RacingCatalog.ASSETS + 'catalog.json');
 
 const racingCatalog = new RacingCatalog();

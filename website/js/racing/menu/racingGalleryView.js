@@ -113,7 +113,7 @@ class RacingGalleryView {
 
     // The JSON files an item needs, read once.
     static _files(item) {
-        const base  = RacingGame.ASSETS;
+        const base  = RacingCatalog.ASSETS;
         const names = ['cars.json', 'palettes.json'];
         if (item.kind === RacingProgress.GALLERY_COURSE) {
             names.push('courses/' + item.code + '.json');
@@ -132,7 +132,7 @@ class RacingGalleryView {
 
     // In a fresh loader: the item's objects, then its framing.
     _buildItem(item, [cars, palettes, course]) {
-        const carScale = (1 / (RacingGame.SCENERY_UNITS_PER_METRE * RacingGame.CAR_UNITS_PER_SCENERY_UNIT));
+        const carScale = RacingUnits.METRES_PER_CAR_UNIT;
         loader.reset();
         loader.beginBatch();
         if (item.kind === RacingProgress.GALLERY_CAR) {
@@ -143,13 +143,8 @@ class RacingGalleryView {
         } else {
             // The scenery's colours are the course's (the palette's car colours are not used).
             const converter = new RacingModelConverter(new RacingPalette(palettes, item.code, cars.cars[0].code));
-            const ids       = Object.values(course.models).map((model) => {
-                const objectId = loader.objects().loadFromData(null, converter.toObjectData(model, (1 / RacingGame.SCENERY_UNITS_PER_METRE), false));
-
-                return loader.instances().loadFromData(null, RacingCarView.instanceData(objectId));
-            });
-            this._objects   = new RacingCourseObjects(converter, course, carScale, false, false);
-            this._sceneryIds = ids;
+            this._sceneryIds = RacingScenery.load(converter, course, false);
+            this._objects    = new RacingCourseObjects(converter, course, carScale, false, false);
         }
         // Built from memory: the loader calls back at once.
         loader.setCallback(() => {
@@ -206,7 +201,7 @@ class RacingGalleryView {
         if (!this._running) {
             return;
         }
-        const dt   = ((this._last === null) ? 0 : Math.min(RacingGalleryView.MAX_STEP, ((timestamp - this._last) / RacingGalleryView.MS_PER_SECOND)));
+        const dt   = ((this._last === null) ? 0 : Math.min(RacingGalleryView.MAX_STEP, ((timestamp - this._last) / RacingUnits.MS_PER_SECOND)));
         this._last = timestamp;
         const turn = this._readTurn();
         if (turn !== 0) {
@@ -217,7 +212,7 @@ class RacingGalleryView {
         }
         this._angle %= RacingGalleryView.FULL_TURN;
         if (this._objects !== null) {
-            this._objects.animate((dt * RacingGalleryView.MS_PER_SECOND) / RacingGame.TICK_MS);
+            this._objects.animate((dt * RacingUnits.MS_PER_SECOND) / RacingUnits.TICK_MS);
         }
         if (this._engine !== null) {
             this._draw();
@@ -326,7 +321,6 @@ RacingGalleryView.STICK            = 0.5;
 RacingGalleryView.BACKGROUND       = Object.freeze([12, 20, 48]);
 // A frame's time at most, s (a tab back from the background).
 RacingGalleryView.MAX_STEP         = 0.1;
-RacingGalleryView.MS_PER_SECOND    = 1000;
 RacingGalleryView.HALF_TURN        = 180;
 RacingGalleryView.FULL_TURN        = 360;
 // A size change waits this long for the next before the canvas is built again, ms.

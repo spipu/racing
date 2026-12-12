@@ -121,7 +121,7 @@ class RacingMainRole extends AbstractRacingRole {
         const time   = (ms) => ((typeof ms === 'number') && Number.isFinite(ms));
         const valid  = (time(record.lapMs) && Array.isArray(record.checkpointsMs)
             && (record.checkpointsMs.length === RacingRaceControl.CHECKPOINTS) && record.checkpointsMs.every((ms) => ((ms === null) || time(ms))));
-        if ((player !== null) && (player.getRace() !== null) && valid) {
+        if ((player !== null) && (player.getRaceControl() !== null) && valid) {
             this._simulation.setRecord(player, record);
         }
     }
@@ -159,7 +159,7 @@ class RacingMainRole extends AbstractRacingRole {
     // A sub gone during the race: its car leaves the track, unless its race is done (it keeps its result).
     _playerGone(id) {
         const player = this._roster.getById(id);
-        if ((player !== null) && (player.getRace() !== null) && player.getRace().finished) {
+        if ((player !== null) && (player.getRaceControl() !== null) && player.getRaceControl().finished) {
             this._setPaused(id, false);
             return;
         }

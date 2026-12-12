@@ -15,7 +15,7 @@ class RacingPitCrew {
     /**
      * Loads the mechanic and its wheel gun with the scene (pit_mechanic.gltf, pit_wrench.gltf).
      *
-     * @param {string}               assets    - url of the game's data (RacingGame.ASSETS)
+     * @param {string}               assets    - url of the game's data (RacingCatalog.ASSETS)
      * @param {RacingModelConverter} converter
      * @param {RacingWheelModels}    wheels    - the car's wheels
      * @param {object}  pit      - race.json pit
@@ -67,7 +67,7 @@ class RacingPitCrew {
             const wheel    = RacingPitCrew.WHEEL_OF[n];
             const hub      = hubs[wheel];
             const held     = this._wheels.centred(hub.radius, hub.width);
-            const position = [((x + dx) * RacingGame.METRES_PER_ENTITY_UNIT * side), (y * RacingGame.METRES_PER_HEIGHT_UNIT), ((z - dz) * RacingGame.METRES_PER_ENTITY_UNIT)];
+            const position = [((x + dx) * RacingUnits.METRES_PER_ENTITY_UNIT * side), (y * RacingUnits.METRES_PER_HEIGHT_UNIT), ((z - dz) * RacingUnits.METRES_PER_ENTITY_UNIT)];
             const points   = [];
             for (let i = 0; i < held.v.length; i += 3) {
                 points.push([(held.v[i] * carScale), (held.v[i + 1] * carScale), (held.v[i + 2] * carScale)]);
@@ -185,7 +185,7 @@ class RacingPitCrew {
      * @param {number} ticks - time elapsed, in original ticks (0 under the pause)
      */
     update(ticks) {
-        const seconds = ((ticks * RacingGame.TICK_MS) / RacingGame.MS_PER_SECOND);
+        const seconds = ((ticks * RacingUnits.TICK_MS) / RacingUnits.MS_PER_SECOND);
         for (const mechanic of this._mechanics) {
             this._update(mechanic, seconds);
         }
@@ -211,13 +211,6 @@ class RacingPitCrew {
         }
 
         return this._instances;
-    }
-
-    /**
-     * @returns {Instance[]} every instance of the crew
-     */
-    getAllInstances() {
-        return this._mechanics.flatMap((mechanic) => [mechanic.animated.getInstance(), ...Object.values(mechanic.objects)]);
     }
 
     _update(mechanic, seconds) {

@@ -57,6 +57,11 @@ class RacingCarView {
         this._partPlace = Mat4.create();
         this._axis      = new Matrix();
         this._rotation  = [0, 0, 0];
+        this._roadBias  = true;
+        this._biased    = [];       // the outside parts, drawn with the road bias
+        this._tilt      = [0, 0, 0];
+        this._raised    = [0, 0, 0];
+        this._offset    = [0, 0, 0, 1];
 
         const model  = (code, mirrored) => converter.toObjectData(cars.models[code], scale, mirrored);
         const offset = (units) => [(units[0] * scale * this._side), (units[1] * scale), (units[2] * scale)];
@@ -125,11 +130,32 @@ class RacingCarView {
             part.instance = loader.instances().get(part.instanceId);
         }
         // Not the cockpit: within the bias of the eye, its parts would all share the near plane depth.
-        for (const part of outside) {
-            part.instance.setRenderDepthBias(RacingCarView.DEPTH_BIAS);
+        this._biased = outside;
+        this._applyRoadBias();
+
+        return this;
+    }
+
+    /**
+     * The car drawn over the road it dips into (the painter's order of the original), or at its true depth: with a
+     * crew at work around it (user decision), the mechanics and the wheels they hold must pass in front of it.
+     *
+     * @param {boolean} on
+     */
+    setRoadBias(on) {
+        if (on !== this._roadBias) {
+            this._roadBias = on;
+            this._applyRoadBias();
         }
 
         return this;
+    }
+
+    _applyRoadBias() {
+        const bias = ((this._roadBias) ? RacingCarView.DEPTH_BIAS : 0);
+        for (const part of this._biased) {
+            part.instance.setRenderDepthBias(bias);
+        }
     }
 
     /**
@@ -272,8 +298,15 @@ class RacingCarView {
         const steer  = ((((this._steering * 3) / 64) * 360) / RacingCarView.STEERING_TURN) * this._side;
         // A left turn (positive) points the front wheels left: the engine's y rotation turns them right.
         const front  = (-((this._wheelTurn * 360) / RacingCarView.TURN) * this._side);
-        const tilt   = [(pitch + pose.pitch), 0, (roll + pose.roll)];
-        const raised = [position[0], (position[1] + pose.lift), position[2]];
+        // Reused from frame to frame: the instances copy them (setPose).
+        const tilt   = this._tilt;
+        const raised = this._raised;
+        const offset = this._offset;
+        tilt[0]   = (pitch + pose.pitch);
+        tilt[2]   = (roll + pose.roll);
+        raised[0] = position[0];
+        raised[1] = (position[1] + pose.lift);
+        raised[2] = position[2];
         this._body.identity();
         this._axis.rotationX(tilt[0] * Math.PI / 180);
         this._body.multiply(this._axis);
@@ -283,10 +316,12 @@ class RacingCarView {
 
         this._showParts();
         for (const part of this._shown) {
-            const [x, y, z] = this._body.multiplyPosition([part.offset[0], part.offset[1], part.offset[2], 1]);
-            part.instance.setPreRotate(this._ownTurn(part.turns, spin, front, steer))
+            offset[0] = part.offset[0];
+            offset[1] = part.offset[1];
+            offset[2] = part.offset[2];
+            part.instance.setPreRotate(this._ownTurn(part, spin, front, steer))
                 .setRotation(this._rotation)
-                .setPose(raised, [x, y, z], tilt);
+                .setPose(raised, this._body.multiplyPosition(offset), tilt);
         }
 
         return this;
@@ -297,14 +332,6 @@ class RacingCarView {
      */
     getInstances() {
         return this._instances;
-    }
-
-    /**
-     * @returns {Instance[]} the parts of both views
-     */
-    getAllInstances() {
-        return [...this._bodies, ...this._wheels, this._shadow, ...this._shells, ...this._cockpit, ...this._effects.map((effect) => effect.part)]
-            .map((part) => part.instance);
     }
 
     // The parts of the current view, the shadow unless hidden, the effects at their current frame outside.
@@ -353,15 +380,21 @@ class RacingCarView {
         }));
     }
 
-    // A wheel rolls, then steers; the steering wheel turns on its column.
-    _ownTurn(turns, spin, front, steer) {
-        switch (turns) {
+    // A wheel rolls, then steers; the steering wheel turns on its column. Written into the part's own array, which its
+    // instance keeps (setPreRotate).
+    _ownTurn(part, spin, front, steer) {
+        const turn = part.turn;
+        switch (part.turns) {
             case 'front':
-                return [spin, front, 0];
+                turn[0] = spin;
+                turn[1] = front;
+                return turn;
             case 'spin':
-                return [spin, 0, 0];
+                turn[0] = spin;
+                return turn;
             case 'steer':
-                return [0, 0, steer];
+                turn[2] = steer;
+                return turn;
             default:
                 return null;
         }
@@ -371,7 +404,7 @@ class RacingCarView {
         const objectId   = loader.objects().loadFromData(null, data);
         const instanceId = loader.instances().loadFromData(null, RacingCarView.instanceData(objectId));
 
-        return {instanceId, instance: null, offset, turns};
+        return {instanceId, instance: null, offset, turns, turn: [0, 0, 0]};
     }
 
     /**

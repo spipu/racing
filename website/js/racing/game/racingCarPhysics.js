@@ -145,7 +145,7 @@ class RacingCarPhysics {
         this.lapProgress  = 0;
         this.prevProgress = 0;
         this.roadAlong    = 0;
-        // Events of the race raised by the tick ({type: 'lap'|'checkpoint', ...}), taken by the race.
+        // Events of the race raised by the tick ({type: EVENT_LAP | EVENT_CHECKPOINT, ...}), taken by the race.
         this.events       = [];
         // Sound commands of the original raised by the tick ('B1' skid...), taken by the game: the effects mailbox
         // $C8A4 (one a tick, the last written wins), the last command sent $C8A6 and the ticks before the slide
@@ -428,7 +428,7 @@ class RacingCarPhysics {
             this.flags |= RacingCarPhysics.FLAG_SPLIT;
         }
         const finished = (this.lap > (this.laps - 1));
-        this.events.push({type: 'lap', lap: this.lap, finished: finished, throughPits: throughPits});
+        this.events.push({type: RacingCarPhysics.EVENT_LAP, lap: this.lap, finished: finished, throughPits: throughPits});
         if (finished) {
             // Time Attack ($C80E bit 5) keeps the split of the last lap.
             this.raceFlags |= RacingCarPhysics.RACE_FINISHED;
@@ -493,9 +493,9 @@ class RacingCarPhysics {
         // $8280: the split of a checkpoint (bits 6-7 of $C319: $80 the first, $C0 the second).
         const checkpoint = (this.centerSurface & RacingCarPhysics.SURFACE_CHECKPOINTS);
         if (checkpoint === RacingCarPhysics.SURFACE_CHECKPOINT) {
-            this.events.push({type: 'checkpoint', checkpoint: 1});
+            this.events.push({type: RacingCarPhysics.EVENT_CHECKPOINT, checkpoint: 1});
         } else if (checkpoint === RacingCarPhysics.SURFACE_CHECKPOINTS) {
-            this.events.push({type: 'checkpoint', checkpoint: 2});
+            this.events.push({type: RacingCarPhysics.EVENT_CHECKPOINT, checkpoint: 2});
         }
     }
 
@@ -2067,6 +2067,8 @@ RacingCarPhysics.SPARKS_FRAMES    = [0, 1, 2, 3, 4, 6, 8, 9, 10];
 RacingCarPhysics.SPARKS_FAST_FRAMES = [0, 1, 1, 2, 3, 3, 4, 5, 5, 6, 7, 7, 8, 9, 9, 10];
 RacingCarPhysics.SPRAY_SPEED      = 20;
 RacingCarPhysics.SPRAY_FAST_SPEED = 0x78;
+RacingCarPhysics.EVENT_LAP         = 'lap';
+RacingCarPhysics.EVENT_CHECKPOINT  = 'checkpoint';
 RacingCarPhysics.FLAG_SHOCK        = 0x1000;
 RacingCarPhysics.FLAG_PIT          = 0x0200;
 // +$02 bit 14: a split to show (a line crossed, a checkpoint, a pit stop left), taken by $825C.

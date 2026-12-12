@@ -25,7 +25,7 @@ class RacingCarColors {
      * @returns {int[][]} [first, last] palette indexes of each ramp of the livery
      */
     static liveryOf(car) {
-        return RacingCarColors.LIVERY[car];
+        return RacingCarProfiles.of(car).livery;
     }
 }
 
@@ -40,10 +40,3 @@ RacingCarColors.SLOTS = [
     [20, 200, 210],
     [240, 90, 180],
 ];
-// The red and blue ramps of each car's palette (palettes.json cars, from index 32) its livery is painted with; the slate
-// ramp 33-37 of the Stock and the Prototype, their windows, keeps its colour.
-RacingCarColors.LIVERY = {
-    formula:   [[33, 46], [47, 57]],
-    stock:     [[38, 43], [44, 51]],
-    prototype: [[38, 45], [46, 51]],
-};

@@ -1,16 +1,18 @@
 /**
- * One player of the race: the car the simulation drives for it (its physics, only on the device that simulates the
- * race), the display of its race, and the drawable state of its car (RacingCarState), whoever writes it.
+ * One player of the race: the car the simulation drives for it and its race (physics, RacingRaceControl, only on the
+ * device that simulates the race), and what every device shows of them, whoever writes it: the display of its race
+ * (RacingRaceView) and the drawable state of its car (RacingCarState).
  */
 class RacingPlayer {
     /**
      * @param {int} id - its slot, unique within the race, stable for its whole length
      */
     constructor(id) {
-        this._id       = id;
-        this._physics  = null;
-        this._race     = null;
-        this._carState = new RacingCarState();
+        this._id          = id;
+        this._physics     = null;
+        this._raceControl = null;
+        this._race        = null;
+        this._carState    = new RacingCarState();
     }
 
     getId() {
@@ -20,20 +22,23 @@ class RacingPlayer {
     /**
      * Its car takes its place in the race.
      *
-     * @param {RacingCarPhysics}  physics
-     * @param {RacingRaceControl} race
+     * @param {RacingCarPhysics|null}  physics     - null where the race is not simulated
+     * @param {RacingRaceControl|null} raceControl - null where the race is not simulated
+     * @param {RacingRaceView}         race        - the display of its race, captured from raceControl or replicated
      */
-    enterRace(physics, race) {
-        this._physics = physics;
-        this._race    = race;
+    enterRace(physics, raceControl, race) {
+        this._physics     = physics;
+        this._raceControl = raceControl;
+        this._race        = race;
 
         return this;
     }
 
     // Its car leaves the track.
     leaveRace() {
-        this._physics = null;
-        this._race    = null;
+        this._physics     = null;
+        this._raceControl = null;
+        this._race        = null;
 
         return this;
     }
@@ -46,7 +51,15 @@ class RacingPlayer {
     }
 
     /**
-     * @returns {RacingRaceControl|null} the display of its race (start signs, lights, times, messages, blinds)
+     * @returns {RacingRaceControl|null} its race, null before the race, or where the race is not simulated
+     */
+    getRaceControl() {
+        return this._raceControl;
+    }
+
+    /**
+     * @returns {RacingRaceView|null} the display of its race (start signs, lights, times, messages, blinds), null off
+     *          the track
      */
     getRace() {
         return this._race;

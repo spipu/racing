@@ -51,3 +51,6 @@ RacingCommand.STEER_LEFT  = 'steerLeft';
 RacingCommand.STEER_RIGHT = 'steerRight';
 RacingCommand.GEAR_UP     = 'gearUp';
 RacingCommand.GEAR_DOWN   = 'gearDown';
+
+// A player without a command this step: off the pedals, wheels straight.
+RacingCommand.NEUTRAL = new RacingCommand();

@@ -239,7 +239,7 @@ class RacingSound {
     }
 
     async _load() {
-        const base   = RacingSound.ASSETS;
+        const base   = RacingCatalog.ASSETS;
         const sounds = await appBootstrap.fetchJsonAsync(base + 'sounds.json');
         const files  = new Map();
         const sample = (number) => {
@@ -317,7 +317,6 @@ class RacingSound {
     }
 }
 
-RacingSound.ASSETS          = '/assets/virtual_racing/';
 RacingSound.ENGINE_PROCESSOR = '/js/racing/racingEngineProcessor.js';
 RacingSound.WAV_HEADER_SIZE = 44;
 RacingSound.PCM_ZERO        = 128;

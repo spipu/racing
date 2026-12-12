@@ -29,7 +29,7 @@ class PitCrewViewer {
     // A car on the box and its crew, for each car, loaded together.
     _loadScenes(race, cars, palettes) {
         const [x, y, z] = race.pit.mechanicBases[PitCrewViewer.COURSE];
-        this._box  = [(x * RacingGame.METRES_PER_ENTITY_UNIT), (y * RacingGame.METRES_PER_HEIGHT_UNIT), (z * RacingGame.METRES_PER_ENTITY_UNIT)];
+        this._box  = [(x * RacingUnits.METRES_PER_ENTITY_UNIT), (y * RacingUnits.METRES_PER_HEIGHT_UNIT), (z * RacingUnits.METRES_PER_ENTITY_UNIT)];
         this._race = race;
         loader.reset();
         loader.beginBatch();
@@ -53,7 +53,7 @@ class PitCrewViewer {
     _start(cars) {
         // Every instance made before a car is placed: the loader sets new ones as loaded.
         for (const scene of this._scenes.values()) {
-            scene.view.bind();
+            scene.view.bind().setRoadBias(false);
             scene.crew.bind()
                 .setOnWheel((wheel, off) => {
                     scene.view.setWheelOff(wheel, off);
@@ -79,7 +79,7 @@ class PitCrewViewer {
         this._chooseCar(cars.cars[0].code);
         let last = null;
         const frame = (timestamp) => {
-            const dt = ((last === null) ? 0 : Math.min(((timestamp - last) / RacingGame.MS_PER_SECOND), PitCrewViewer.LONGEST_FRAME));
+            const dt = ((last === null) ? 0 : Math.min(((timestamp - last) / RacingUnits.MS_PER_SECOND), PitCrewViewer.LONGEST_FRAME));
             last = timestamp;
             this._step((this._playing) ? (dt * this._speed) : 0);
             this._draw();
@@ -120,7 +120,7 @@ class PitCrewViewer {
 
     _advance(seconds) {
         this._time += seconds;
-        this._scene.crew.update((seconds * RacingGame.MS_PER_SECOND) / RacingGame.TICK_MS);
+        this._scene.crew.update((seconds * RacingUnits.MS_PER_SECOND) / RacingUnits.TICK_MS);
     }
 
     // The car still on the box, as the game places it at the pit start.
@@ -166,7 +166,7 @@ class PitCrewViewer {
         }
         const [dx, dz] = this._race.pit.mechanicOffsets[this._scene.car.code][n];
 
-        return [(this._box[0] + (dx * RacingGame.METRES_PER_ENTITY_UNIT)), (this._box[1] + PitCrewViewer.CAR_MIDDLE[1]), (this._box[2] - (dz * RacingGame.METRES_PER_ENTITY_UNIT))];
+        return [(this._box[0] + (dx * RacingUnits.METRES_PER_ENTITY_UNIT)), (this._box[1] + PitCrewViewer.CAR_MIDDLE[1]), (this._box[2] - (dz * RacingUnits.METRES_PER_ENTITY_UNIT))];
     }
 
     _bindControls(cars) {
@@ -263,7 +263,7 @@ class PitCrewViewer {
 
     // Time of an image of the original: its first tick, image = (ticks x $3BBB) >> 16 (RacingCarPhysics.crewFrame).
     static _keyTime(image) {
-        return ((Math.ceil((image * PitCrewViewer.FRAME_ONE) / PitCrewViewer.FRAME_RATE) * RacingGame.TICK_MS) / RacingGame.MS_PER_SECOND);
+        return ((Math.ceil((image * PitCrewViewer.FRAME_ONE) / PitCrewViewer.FRAME_RATE) * RacingUnits.TICK_MS) / RacingUnits.MS_PER_SECOND);
     }
 
     static _imageAt(time) {

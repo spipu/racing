@@ -147,9 +147,9 @@ class ReverseCoursesBench {
                 wrongWays++;
             }
             for (const event of physics.events) {
-                if (event.type === 'checkpoint') {
+                if (event.type === this.RacingCarPhysics.EVENT_CHECKPOINT) {
                     marks.push(event.checkpoint);
-                } else if (event.type === 'lap') {
+                } else if (event.type === this.RacingCarPhysics.EVENT_LAP) {
                     marks.push('L');
                     lapAt.push(tick);
                 }
@@ -199,7 +199,7 @@ class ReverseCoursesBench {
             if ((left !== null) && (tick > (left.tick + SETTLE_TICKS)) && (physics.wrongWay !== 0)) {
                 wrong++;
             }
-            if ((left !== null) && physics.events.some((event) => (event.type === 'lap'))) {
+            if ((left !== null) && physics.events.some((event) => (event.type === this.RacingCarPhysics.EVENT_LAP))) {
                 lineAt = tick;
             }
         }

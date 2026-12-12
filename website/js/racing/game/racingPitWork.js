@@ -14,7 +14,7 @@ class RacingPitWork {
     constructor(player, events, random) {
         this._player    = player;
         this._physics   = player.getPhysics();
-        this._race      = player.getRace();
+        this._race      = player.getRaceControl();
         this._events    = events;
         this._random    = random;
         this._started   = false;
@@ -36,11 +36,11 @@ class RacingPitWork {
             this._started = false;
         }
         if (this._started) {
-            this._seconds += ((ticks * RacingRaceControl.TICK_MS) / RacingPitWork.MS_PER_SECOND);
+            this._seconds += ((ticks * RacingUnits.TICK_MS) / RacingUnits.MS_PER_SECOND);
             this._repair();
             if (!this._finished && (this._seconds >= this._schedule.finishedAt())) {
                 this._finished  = true;
-                this._releaseIn = ((RacingPitCrewSchedule.RELEASE_DELAY * RacingPitWork.MS_PER_SECOND) / RacingRaceControl.TICK_MS);
+                this._releaseIn = ((RacingPitCrewSchedule.RELEASE_DELAY * RacingUnits.MS_PER_SECOND) / RacingUnits.TICK_MS);
             }
         }
         this._release(ticks);
@@ -85,4 +85,3 @@ class RacingPitWork {
     }
 }
 
-RacingPitWork.MS_PER_SECOND = 1000;

@@ -20,7 +20,7 @@ class RacingMenuNavigator {
         this._multiplayerScreen = new MultiplayerScreen(this, this._display);
         this._hosted            = null;   // RacingHostedSession from "Create a race" on
         this._currentScreen     = null;
-        this._gearbox           = RacingMenuNavigator.GEARBOX_AUTOMATIC;
+        this._gearbox           = RacingGearbox.AUTOMATIC;
     }
 
     // A storage failure keeps the default settings, a catalog failure leaves no course to choose: the menu still
@@ -101,7 +101,7 @@ class RacingMenuNavigator {
             leave();
             return;
         }
-        RacingHostedSession.confirmStop(this._display, leave);
+        RacingMultiplayerModal.confirmStop(this._display, leave);
     }
 
     /**
@@ -208,7 +208,7 @@ class RacingMenuNavigator {
     }
 
     toggleGearbox() {
-        this._gearbox = ((this._gearbox === RacingMenuNavigator.GEARBOX_AUTOMATIC) ? RacingMenuNavigator.GEARBOX_MANUAL : RacingMenuNavigator.GEARBOX_AUTOMATIC);
+        this._gearbox = ((this._gearbox === RacingGearbox.AUTOMATIC) ? RacingGearbox.MANUAL : RacingGearbox.AUTOMATIC);
 
         return this;
     }
@@ -226,5 +226,3 @@ class RacingMenuNavigator {
 }
 
 RacingMenuNavigator.BRAND             = 'Spipu-Racing';
-RacingMenuNavigator.GEARBOX_AUTOMATIC = 'automatic';
-RacingMenuNavigator.GEARBOX_MANUAL    = 'manual';

@@ -12,8 +12,8 @@ class RacingTime {
         }
         const total   = Math.max(0, Math.floor(ms));
         const minutes = Math.floor(total / RacingTime.MS_PER_MINUTE);
-        const seconds = Math.floor((total % RacingTime.MS_PER_MINUTE) / RacingTime.MS_PER_SECOND);
-        const rest    = (total % RacingTime.MS_PER_SECOND);
+        const seconds = Math.floor((total % RacingTime.MS_PER_MINUTE) / RacingUnits.MS_PER_SECOND);
+        const rest    = (total % RacingUnits.MS_PER_SECOND);
 
         return minutes + '\'' + String(seconds).padStart(2, '0') + '"' + String(rest).padStart(3, '0');
     }
@@ -21,4 +21,3 @@ class RacingTime {
 
 RacingTime.NONE          = '-\'--"---';
 RacingTime.MS_PER_MINUTE = 60000;
-RacingTime.MS_PER_SECOND = 1000;

@@ -36,7 +36,7 @@ const {BenchTrace}    = require('./benchTrace');
 
 const ROOT_DIR    = path.resolve(__dirname, '..');
 const WEBSITE_DIR = path.join(ROOT_DIR, 'website');
-const SOURCES     = ['js/racing/game/racingCourseCollision.js', 'js/racing/game/racingCarPhysics.js', 'js/racing/game/racingCarContinuousPhysics.js',
+const SOURCES     = ['js/racing/racingUnits.js', 'js/racing/game/racingCourseCollision.js', 'js/racing/game/racingCarPhysics.js', 'js/racing/game/racingCarContinuousPhysics.js',
     'js/racing/game/racingCommand.js', 'js/racing/game/racingSimulation.js'];
 // Collision units: 1/16 m. Below the floor the relative speed gap means nothing (as comparePhysics).
 const UNITS_PER_METRE   = 16;

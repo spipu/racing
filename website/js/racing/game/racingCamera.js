@@ -35,13 +35,6 @@ class RacingCamera {
     }
 
     /**
-     * @returns {int} 0..3
-     */
-    getView() {
-        return this._view;
-    }
-
-    /**
      * The cockpit models replace the whole car once the camera moving into the cockpit has come close enough,
      * so the car stays whole on screen for most of the move.
      * @returns {boolean}

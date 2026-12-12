@@ -26,20 +26,24 @@ class RacingNetEvents {
     }
 
     _record(event) {
-        if (event.type === RacingTurnEvents.SOUND) {
-            this._events.push({type: event.type, playerId: event.playerId, command: event.command});
-            return;
+        switch (event.type) {
+            case RacingTurnEvents.SOUND:
+                this._events.push({type: event.type, playerId: event.playerId, command: event.command});
+                return;
+            case RacingTurnEvents.LAP_RECORD:
+                this._events.push({type: event.type, playerId: event.playerId, lapMs: event.lapMs, checkpointsMs: event.checkpointsMs.slice()});
+                return;
+            case RacingTurnEvents.CREW_STARTED: {
+                const count = RacingPitCrewSchedule.MECHANICS;
+                this._events.push({
+                    type:     event.type,
+                    playerId: event.playerId,
+                    delays:   Array.from({length: count}, (unused, n) => event.schedule.getDelay(n)),
+                    speeds:   Array.from({length: count}, (unused, n) => event.schedule.getSpeed(n))
+                });
+                return;
+            }
         }
-        if (event.type === RacingTurnEvents.LAP_RECORD) {
-            this._events.push({type: event.type, playerId: event.playerId, lapMs: event.lapMs, checkpointsMs: event.checkpointsMs.slice()});
-            return;
-        }
-        const count = RacingPitCrewSchedule.MECHANICS;
-        this._events.push({
-            type:     event.type,
-            playerId: event.playerId,
-            delays:   Array.from({length: count}, (unused, n) => event.schedule.getDelay(n)),
-            speeds:   Array.from({length: count}, (unused, n) => event.schedule.getSpeed(n))
-        });
+        throw new RangeError('RacingNetEvents - no record of an event ' + event.type);
     }
 }

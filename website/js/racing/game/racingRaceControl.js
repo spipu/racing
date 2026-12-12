@@ -31,52 +31,55 @@ class RacingRaceControl {
      * @param {string[]} checkpointJingles - music command after a checkpoint, by laps done ($8256, mode Virtua Racing)
      */
     constructor(physics, course, record, start, lapJingles, checkpointJingles) {
-        this._lapJingles = lapJingles;
+        this._physics           = physics;
+        this._course            = course;
+        this._sequence          = RacingRaceControl.SEQUENCES[start];
+        this._pitStart          = (start === RacingRaceControl.START_PIT);
+        this._lapJingles        = lapJingles;
         this._checkpointJingles = checkpointJingles;
-        this._sounds     = [];          // {tick, command}: sounds the race sends some ticks later
-        this._physics   = physics;
-        this._course    = course;
-        this._sequence  = RacingRaceControl.SEQUENCES[start];
-        this._pitStart  = (start === RacingRaceControl.START_PIT);
-        this._onSound   = () => {};
-        this._onFinish  = () => {};
-        this._onRecord  = () => {};
-        this._splitAgainst = null;      // pass → the race time of the car ahead there; null: against the record
-        this.record     = ((record === null) ? null : {lapMs: record.lapMs, checkpointsMs: record.checkpointsMs.slice()});
-        this.newRecord  = false;
-        this.laps       = physics.laps;
-        this.lapTimes   = [];
-        this.bestLapMs  = null;
-        this.lapMs      = 0;            // $C806, from the start
-        this.started    = false;
-        this.finished   = false;
-        this.stopped    = false;        // a race of several players ended before this car's last lap: unclassified
-        this.resultsDue = false;        // the results of this car's race are shown (its finish 51 ticks behind)
-        this.place      = 0;            // in a race of several players, 1 = leading (RacingSimulation)
-        this.passesMs   = [];           // race time at each checkpoint passed, by pass (lap × 2 + checkpoint − 1)
-        // Display: start (3, 2, 1, 'go', 'ready'), lights of the READY gantry (LIGHTS_*), messages.
-        this.startSign  = null;
-        this.lights     = null;
-        this.pitStartSign = false;      // $FF6990, blinking from the end of the opening to GO
-        this.message    = null;         // {kind: 'lapTime'|'bestLap'|'fastestLap', ms, shown}
-        this.split      = null;         // {ms (signed gap), shown}
-        this.reverse    = false;
-        this.pitWork    = false;
-        this.blinds     = 1;            // share of the screen closed by the blinds (opening, finish)
-        this._ticks     = 0;            // ticks of the race, whole ones counted at their end
-        this._tickCount = 0;            // whole ticks ended
-        this._step      = RacingRaceControl.STEP_INTRO;
-        this._stepTicks = 0;            // $C8AA of the step
-        this._blink     = 0;            // $C8AA as the blinking reads it
-        this._blinkRestart = false;     // a message shown at the end of the tick blinks from it, shown first
-        this._crewTicks = 0;            // +$B0 of the start crew
-        this._inPit     = false;        // in a pit stop at the end of the tick before
-        this.crewRunning = false;       // the start crew plays its animation
+        this._onSound           = () => {};
+        this._onFinish          = () => {};
+        this._onRecord          = () => {};
+        this._splitAgainst      = null;     // pass → the race time of the car ahead there; null: against the record
         this._crewSoundsByClips = false;
-        this._message   = null;
-        this._split     = null;
-        this._splitsMs  = [null, null]; // $C270 / $C274 of the lap
-        this._finishTick = null;        // the tick the last lap ends
+
+        // The race, read by the simulation and captured into RacingRaceView.
+        this.record       = ((record === null) ? null : {lapMs: record.lapMs, checkpointsMs: record.checkpointsMs.slice()});
+        this.newRecord    = false;
+        this.laps         = physics.laps;
+        this.lapTimes     = [];
+        this.bestLapMs    = null;
+        this.lapMs        = 0;              // $C806, from the start
+        this.started      = false;
+        this.finished     = false;
+        this.stopped      = false;          // a race of several players ended before this car's last lap: unclassified
+        this.resultsDue   = false;          // the results of this car's race are shown (its finish 51 ticks behind)
+        this.place        = 0;              // in a race of several players, 1 = leading (RacingSimulation)
+        this.passesMs     = [];             // race time at each checkpoint passed, by pass (lap × 2 + checkpoint − 1)
+        // Display: start (SIGN_*), lights of the READY gantry (LIGHTS_*), messages.
+        this.startSign    = null;
+        this.lights       = null;
+        this.pitStartSign = false;          // $FF6990, blinking from the end of the opening to GO
+        this.message      = null;           // {kind: MESSAGE_*, ms, shown}
+        this.split        = null;           // {ms (signed gap), shown}
+        this.reverse      = false;
+        this.pitWork      = false;
+        this.blinds       = 1;              // share of the screen closed by the blinds (opening, finish)
+        this.crewRunning  = false;          // the start crew plays its animation
+
+        this._sounds       = [];           // {tick, command}: sounds the race sends some ticks later
+        this._ticks        = 0;            // ticks of the race, whole ones counted at their end
+        this._tickCount    = 0;            // whole ticks ended
+        this._step         = RacingRaceControl.STEP_INTRO;
+        this._stepTicks    = 0;            // $C8AA of the step
+        this._blink        = 0;            // $C8AA as the blinking reads it
+        this._blinkRestart = false;        // a message shown at the end of the tick blinks from it, shown first
+        this._crewTicks    = 0;            // +$B0 of the start crew
+        this._inPit        = false;        // in a pit stop at the end of the tick before
+        this._messageTimer = null;         // the message shown, with its ticks: message is what of it shows
+        this._splitTimer   = null;         // the split shown, with its ticks: split is what of it shows
+        this._splitsMs     = [null, null]; // $C270 / $C274 of the lap
+        this._finishTick   = null;         // the tick the last lap ends
         physics.mode = RacingCarPhysics.MODE_INTRO;
         if (this._pitStart) {
             physics.pitCrewFrame = 0;
@@ -137,7 +140,7 @@ class RacingRaceControl {
      */
     update(ticks) {
         if (this.started && !this.finished) {
-            this.lapMs += (ticks * RacingRaceControl.TICK_MS);
+            this.lapMs += (ticks * RacingUnits.TICK_MS);
         }
         // The events of the physics end the first tick ending in the frame.
         for (const event of this._physics.events) {
@@ -145,8 +148,8 @@ class RacingRaceControl {
         }
         this._physics.events.length = 0;
         const end = (this._ticks + ticks);
-        while (Math.floor(this._ticks + RacingRaceControl.EPSILON) < Math.floor(end + RacingRaceControl.EPSILON)) {
-            this._ticks = (Math.floor(this._ticks + RacingRaceControl.EPSILON) + 1);
+        while (RacingUnits.wholeTicks(this._ticks) < RacingUnits.wholeTicks(end)) {
+            this._ticks = (RacingUnits.wholeTicks(this._ticks) + 1);
             this._tick();
         }
         this._ticks = end;
@@ -184,10 +187,18 @@ class RacingRaceControl {
         }
     }
 
-    // $9EC0 (Big Forest, several players) / $3D5A (the lights), after the opening of 20 ticks ($6A3A).
+    // After the opening of 20 ticks ($6A3A): the countdown ($9EC0: Big Forest, several players) or the lights ($3D5A).
     _start() {
+        if (RacingRaceControl.LIGHTS_STEPS.includes(this._step)) {
+            this._lightsStep(this._stepTicks);
+            return;
+        }
+        this._countdownStep(this._stepTicks);
+    }
+
+    // The opening, then "3", "2", "1", "GO!" (from the pit box, or as the 2 players VS mode).
+    _countdownStep(ticks) {
         const physics = this._physics;
-        const ticks   = this._stepTicks;
         switch (this._step) {
             case RacingRaceControl.STEP_INTRO:
                 if (ticks >= RacingRaceControl.INTRO_TICKS) {
@@ -202,12 +213,12 @@ class RacingRaceControl {
             case RacingRaceControl.STEP_PIT_START:
                 this._crew();
                 if (ticks >= RacingRaceControl.PIT_START_TICKS) {
-                    this._count(3, RacingRaceControl.STEP_THREE, 'C0');
+                    this._count(RacingRaceControl.SIGN_THREE, RacingRaceControl.STEP_THREE, RacingRaceControl.SOUND_THREE);
                 }
                 break;
             case RacingRaceControl.STEP_TWO_PLAYERS:
                 if (ticks >= RacingRaceControl.TWO_PLAYERS_SETUP) {
-                    this._count(3, RacingRaceControl.STEP_THREE, 'C0');
+                    this._count(RacingRaceControl.SIGN_THREE, RacingRaceControl.STEP_THREE, RacingRaceControl.SOUND_THREE);
                 }
                 break;
             case RacingRaceControl.STEP_THREE:
@@ -216,11 +227,11 @@ class RacingRaceControl {
                 this._crew();
                 if (ticks >= this._sequence.countTicks) {
                     if (this._step === RacingRaceControl.STEP_THREE) {
-                        this._count(2, RacingRaceControl.STEP_TWO, 'C1');
+                        this._count(RacingRaceControl.SIGN_TWO, RacingRaceControl.STEP_TWO, RacingRaceControl.SOUND_TWO);
                     } else if (this._step === RacingRaceControl.STEP_TWO) {
-                        this._count(1, RacingRaceControl.STEP_ONE, 'C2');
+                        this._count(RacingRaceControl.SIGN_ONE, RacingRaceControl.STEP_ONE, RacingRaceControl.SOUND_ONE);
                     } else {
-                        this._count(RacingRaceControl.SIGN_GO, RacingRaceControl.STEP_GO, 'C3');
+                        this._count(RacingRaceControl.SIGN_GO, RacingRaceControl.STEP_GO, RacingRaceControl.SOUND_GO);
                         this.pitStartSign = false;
                         this._go();
                     }
@@ -238,6 +249,14 @@ class RacingRaceControl {
                     this._next(RacingRaceControl.STEP_RACE);
                 }
                 break;
+            default:
+                break;
+        }
+    }
+
+    // The READY gantry: its red row, then its green row = the start.
+    _lightsStep(ticks) {
+        switch (this._step) {
             case RacingRaceControl.STEP_LIGHTS:
                 if (ticks >= RacingRaceControl.RED_TICKS) {
                     this.lights = RacingRaceControl.LIGHTS_RED;
@@ -300,9 +319,9 @@ class RacingRaceControl {
         if (this.finished) {
             return;
         }
-        if (event.type === 'lap') {
+        if (event.type === RacingCarPhysics.EVENT_LAP) {
             this._lap(event, tick);
-        } else if (event.type === 'checkpoint') {
+        } else if (event.type === RacingCarPhysics.EVENT_CHECKPOINT) {
             this._checkpoint(event.checkpoint);
         }
     }
@@ -311,10 +330,10 @@ class RacingRaceControl {
     _splitAhead(pass, raceMs) {
         this.passesMs[pass] = raceMs;
         const aheadMs = this._splitAgainst(pass);
-        if ((this._message !== null) || (aheadMs === null)) {
+        if ((this._messageTimer !== null) || (aheadMs === null)) {
             return;
         }
-        this._split = {ms: (raceMs - aheadMs), ticks: 0};
+        this._splitTimer = {ms: (raceMs - aheadMs), ticks: 0};
         this._blinkRestart = true;
     }
 
@@ -324,12 +343,12 @@ class RacingRaceControl {
         const lapMs = Math.max(0, Math.round(this.lapMs - this._lineCorrection(this._course.lineCorrection)));
         this.lapTimes.push(lapMs);
         this.lapMs = 0;
-        let kind = 'lapTime';
+        let kind = RacingRaceControl.MESSAGE_LAP_TIME;
         if ((this.bestLapMs === null) || (lapMs < this.bestLapMs)) {
             this.bestLapMs = lapMs;
-            kind = 'bestLap';
+            kind = RacingRaceControl.MESSAGE_BEST_LAP;
             if ((this.record === null) || (lapMs < this.record.lapMs)) {
-                kind = 'fastestLap';
+                kind = RacingRaceControl.MESSAGE_FASTEST_LAP;
                 this.newRecord = true;
                 this.record = {lapMs: lapMs, checkpointsMs: this._splitsMs.slice()};
                 this._onRecord(this.record);
@@ -344,13 +363,13 @@ class RacingRaceControl {
         // of the last lap plays first), $97 for a new record; none after the finish nor through the pit lane.
         if (!event.throughPits && !event.finished) {
             const jingles = this._lapJingles;
-            const command = ((kind === 'fastestLap') ? RacingRaceControl.JINGLE_RECORD : jingles[Math.min(event.lap, (jingles.length - 1))]);
+            const command = ((kind === RacingRaceControl.MESSAGE_FASTEST_LAP) ? RacingRaceControl.JINGLE_RECORD : jingles[Math.min(event.lap, (jingles.length - 1))]);
             this._later(tick, ((event.lap === (this.laps - 1)) ? RacingRaceControl.LAST_LAP_JINGLE_TICKS : RacingRaceControl.LAP_JINGLE_TICKS), command);
         }
         // Through the pit lane $C04E is left at 0 and counts down past it: the message blinks until the arrival in the box
         // sets it to 0 again ($A972).
-        this._message      = {kind: kind, ms: lapMs, ticks: 0, frozen: event.finished, untilBox: (event.throughPits && !event.finished)};
-        this._split        = null;
+        this._messageTimer = {kind: kind, ms: lapMs, ticks: 0, frozen: event.finished, untilBox: (event.throughPits && !event.finished)};
+        this._splitTimer   = null;
         this._blinkRestart = true;
     }
 
@@ -375,7 +394,7 @@ class RacingRaceControl {
     // after its voice $BF, left out), by laps done, unless a lap message shows ($81D8).
     _checkpoint(checkpoint) {
         const jingles = this._checkpointJingles;
-        if (this._message === null) {
+        if (this._messageTimer === null) {
             this._onSound(jingles[Math.min(this._physics.lap, (jingles.length - 1))]);
         }
         const ms = Math.max(0, Math.round(this.lapMs - this._lineCorrection(this._course.checkpointCorrections[checkpoint - 1])));
@@ -385,10 +404,10 @@ class RacingRaceControl {
             return;
         }
         const recordMs = ((this.record === null) ? null : this.record.checkpointsMs[checkpoint - 1]);
-        if ((this._message !== null) || (recordMs === null)) {
+        if ((this._messageTimer !== null) || (recordMs === null)) {
             return;
         }
-        this._split = {ms: (ms - recordMs), ticks: 0};
+        this._splitTimer = {ms: (ms - recordMs), ticks: 0};
         this._blinkRestart = true;
     }
 
@@ -417,12 +436,12 @@ class RacingRaceControl {
 
             return ((item.ticks > RacingRaceControl.MESSAGE_TICKS) ? null : item);
         };
-        if ((this._message !== null) && !this._message.frozen) {
-            this._message = age(this._message);
+        if ((this._messageTimer !== null) && !this._messageTimer.frozen) {
+            this._messageTimer = age(this._messageTimer);
         }
-        this._split = age(this._split);
-        this.message = ((this._message === null) ? null : {kind: this._message.kind, ms: this._message.ms, shown: (this._message.frozen || on)});
-        this.split   = ((this._split === null) ? null : {ms: this._split.ms, shown: on});
+        this._splitTimer = age(this._splitTimer);
+        this.message = ((this._messageTimer === null) ? null : {kind: this._messageTimer.kind, ms: this._messageTimer.ms, shown: (this._messageTimer.frozen || on)});
+        this.split   = ((this._splitTimer === null) ? null : {ms: this._splitTimer.ms, shown: on});
     }
 
     // The blinds of the opening by eighths a tick ($B684, $B6D0) from tick 3; in between two ticks, the share goes from
@@ -507,10 +526,8 @@ class RacingRaceControl {
     }
 }
 
-RacingRaceControl.TICK_MS                = 50;
 // Checkpoints of a lap ($C270 / $C274).
 RacingRaceControl.CHECKPOINTS            = 2;
-RacingRaceControl.EPSILON                = 1e-6;
 RacingRaceControl.STEP_INTRO             = 0;
 RacingRaceControl.STEP_PIT_START         = 8;
 RacingRaceControl.STEP_THREE             = 12;
@@ -522,6 +539,7 @@ RacingRaceControl.STEP_RED               = 40;
 RacingRaceControl.STEP_GREEN             = 44;
 RacingRaceControl.STEP_TWO_PLAYERS       = 48;
 RacingRaceControl.STEP_RACE              = 28;
+RacingRaceControl.LIGHTS_STEPS           = [RacingRaceControl.STEP_LIGHTS, RacingRaceControl.STEP_RED, RacingRaceControl.STEP_GREEN];
 RacingRaceControl.INTRO_TICKS            = 21;
 RacingRaceControl.PIT_START_TICKS        = 60;
 // Several players: the step $3E58 a tick, then "3" ($3E64).
@@ -542,7 +560,19 @@ RacingRaceControl.LAP_JINGLE_TICKS          = 7;
 RacingRaceControl.LAST_LAP_JINGLE_TICKS     = 15;
 RacingRaceControl.LINE_CORRECTION_MAX    = 50;
 RacingRaceControl.LINE_CORRECTION_FACTOR = 800;
+// The countdown's signs and the sound command of each.
+RacingRaceControl.SIGN_THREE             = 3;
+RacingRaceControl.SIGN_TWO               = 2;
+RacingRaceControl.SIGN_ONE               = 1;
 RacingRaceControl.SIGN_GO                = 'go';
+RacingRaceControl.SOUND_THREE            = 'C0';
+RacingRaceControl.SOUND_TWO              = 'C1';
+RacingRaceControl.SOUND_ONE              = 'C2';
+RacingRaceControl.SOUND_GO               = 'C3';
+// The message of a lap done: its time, a best lap of the race, a record of the course (the HUD's hud.message.<kind>).
+RacingRaceControl.MESSAGE_LAP_TIME       = 'lapTime';
+RacingRaceControl.MESSAGE_BEST_LAP       = 'bestLap';
+RacingRaceControl.MESSAGE_FASTEST_LAP    = 'fastestLap';
 // The READY gantry: red top row, then green bottom row = the start.
 RacingRaceControl.LIGHTS_OFF             = 0;
 RacingRaceControl.LIGHTS_RED             = 1;

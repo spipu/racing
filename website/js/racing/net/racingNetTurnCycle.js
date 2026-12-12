@@ -32,20 +32,22 @@ class RacingNetTurnCycle extends NetTurnCycle {
         return this;
     }
 
+    // The record a sub's device races against, carried by its levelReady (RacingMainRole checks its shape).
+    _levelReady(playerId, message) {
+        if ((message.record !== null) && (message.record !== undefined) && (this._onSubRecord !== null)) {
+            this._onSubRecord(playerId, message.record);
+        }
+    }
+
     // A sub still building the race speaks of the race before it: its pause there holds nothing here.
     control(peer, message) {
-        const sub      = (this._subs.get(peer.getId()) ?? null);
-        const building = ((sub !== null) && (sub.phase === NetTurnCycle.SYNCING));
-        if ((message.type === RacingNetProtocol.LEVEL_READY) && building && (message.seq === this._levelSeq)
-            && (message.record !== null) && (message.record !== undefined) && (this._onSubRecord !== null)) {
-            this._onSubRecord(this._session.playerIdOf(peer), message.record);
-        }
         if (message.type !== RacingNetProtocol.SUB_PAUSE) {
             super.control(peer, message);
             return;
         }
-        if ((sub !== null) && !building && (this._onSubPause !== null)) {
-            this._onSubPause(this._session.playerIdOf(peer), (message.paused === true));
+        const playerId = this.playerIdOf(peer);
+        if ((playerId !== null) && !this.isBuilding(peer) && (this._onSubPause !== null)) {
+            this._onSubPause(playerId, (message.paused === true));
         }
     }
 }

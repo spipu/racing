@@ -101,11 +101,11 @@ class RacingStandingsModal extends AppMenuAbstractListModal {
     // The race time of a finished player, else where its race stands.
     static _status(row) {
         switch (row.status) {
-            case RacingStandingsModal.FINISHED:
+            case RacingRaceOutcome.FINISHED:
                 return RacingTime.format(row.raceMs);
-            case RacingStandingsModal.STOPPED:
+            case RacingRaceOutcome.STOPPED:
                 return appTranslator.get('race.standings.laps', {laps: row.laps});
-            case RacingStandingsModal.ABANDON:
+            case RacingRaceOutcome.ABANDON:
                 return appTranslator.get('race.standings.abandon');
         }
 
@@ -115,8 +115,3 @@ class RacingStandingsModal extends AppMenuAbstractListModal {
     _onBack() {
     }
 }
-
-RacingStandingsModal.FINISHED = 'finished';
-RacingStandingsModal.STOPPED  = 'stopped';
-RacingStandingsModal.RACING   = 'racing';
-RacingStandingsModal.ABANDON  = 'abandon';

@@ -87,8 +87,8 @@ class RacingSubRole extends AbstractRacingRole {
         this._record = record;
         for (const player of this._roster.getAll()) {
             const state = player.getCarState();
-            [state.x, state.height, state.z, state.heading] = RacingSimulation.startPlace(this._data, player.getId());
-            player.enterRace(null, new RacingRaceView(this._data.laps));
+            [state.x, state.height, state.z, state.heading] = RacingStartGrid.placeOf(this._data, player.getId());
+            player.enterRace(null, null, new RacingRaceView(this._data.laps));
         }
         this._applier = new RacingReplicaApplier(this._roster, this._outcome, (event) => this._playTurnEvent(event));
     }
@@ -214,7 +214,7 @@ class RacingSubRole extends AbstractRacingRole {
         }
         // Sampled even when paused: what the menu took must not reach the race on resuming.
         const sampled = ((this._sampler !== null) ? this._sampler.sample() : null);
-        const command = (((sampled === null) || this._localPaused) ? RacingSimulation.NEUTRAL_COMMAND : sampled);
+        const command = (((sampled === null) || this._localPaused) ? RacingCommand.NEUTRAL : sampled);
         this._session.sendBinary(this._codec.encode((snapshot.turn + 1), command));
         this._lastStateAt = performance.now();
         this._notice.turnArrived();

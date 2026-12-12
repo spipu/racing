@@ -215,7 +215,7 @@ class RacingHud extends AbstractHud {
         const countdown = (((this._outcome !== null) && !race.finished) ? this._outcome.countdownMs : null);
         this._display('finishIn', (countdown !== null));
         if (countdown !== null) {
-            const seconds = Math.ceil(countdown / RacingGame.MS_PER_SECOND);
+            const seconds = Math.ceil(countdown / RacingUnits.MS_PER_SECOND);
             if (seconds !== this._shown.finishInSeconds) {
                 this._shown.finishInSeconds = seconds;
                 this._text('finishIn', appTranslator.get('hud.finishIn', {seconds: seconds}));
@@ -295,7 +295,7 @@ class RacingHud extends AbstractHud {
 
     // A dial of a quarter turn: the needle from the top graduation (horizontal) to the bottom one.
     _buildTach(block) {
-        const scale = RacingHud.TACH_SCALES[this._car] ?? RacingHud.TACH_SCALES.formula;
+        const scale = RacingCarProfiles.of(this._car).tach;
         const svg   = document.createElementNS(RacingHud.SVG, 'svg');
         svg.setAttribute('viewBox', RacingHud.DIAL_VIEW_BOX);
         svg.setAttribute('class', 'racing-hud-dial');
@@ -459,8 +459,3 @@ RacingHud.NEEDLE_GAP           = 2;
 RacingHud.ROW_RED      = 0;
 RacingHud.ROW_GREEN    = 1;
 // Graduations of each car's dial (x 1000 rpm) and the first one in the red (race.md § HUD).
-RacingHud.TACH_SCALES  = {
-    formula:   {labels: [6, 8, 10, 12, 14, 16], red: 4},
-    stock:     {labels: [4, 5, 6, 7, 8, 9, 10], red: 5},
-    prototype: {labels: [4, 6, 8, 10, 12, 14], red: 4},
-};

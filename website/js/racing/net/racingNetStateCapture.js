@@ -11,10 +11,9 @@ class RacingNetStateCapture {
      * @param {RacingNetEvents}    events
      */
     constructor(roster, outcome, events) {
-        this._roster    = roster;
-        this._outcome   = outcome;
-        this._events    = events;
-        this._raceViews = new Map();   // player id → the RacingRaceView its race is captured into
+        this._roster  = roster;
+        this._outcome = outcome;
+        this._events  = events;
     }
 
     /**
@@ -29,19 +28,9 @@ class RacingNetStateCapture {
         return {
             turn:    turn,
             ticks:   ticks,
-            cars:    players.map((player) => ({id: player.getId(), car: player.getCarState(), race: this._race(player)})),
+            cars:    players.map((player) => ({id: player.getId(), car: player.getCarState(), race: player.getRace()})),
             outcome: this._outcome,
             events:  this._events.drain()
         };
-    }
-
-    _race(player) {
-        let view = this._raceViews.get(player.getId());
-        if (view === undefined) {
-            view = new RacingRaceView(player.getRace().laps);
-            this._raceViews.set(player.getId(), view);
-        }
-
-        return view.capture(player.getRace());
     }
 }

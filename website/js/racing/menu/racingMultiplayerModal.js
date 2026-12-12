@@ -55,8 +55,20 @@ class RacingMultiplayerModal extends AppMenuAbstractListModal {
         this._openStacked(new RacingOptionsModal(this._display)).showMultiplayer();
     }
 
+    /**
+     * The question asked before a session stops (its players are disconnected), from this modal, the start lobby and
+     * the navigator.
+     *
+     * @param {AppMenuDisplay} display
+     * @param {function}       onStop
+     */
+    static confirmStop(display, onStop) {
+        return new AppMenuModal(display).confirm(appTranslator.get('multiplayer.pause.stopConfirm'), onStop,
+            null, null, false, appTranslator.get('multiplayer.pause.stopDetail'));
+    }
+
     _confirmStop() {
-        RacingHostedSession.confirmStop(this._display, () => {
+        RacingMultiplayerModal.confirmStop(this._display, () => {
             this._sessionContext.stop();
             this._resume();
         });

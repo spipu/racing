@@ -56,6 +56,7 @@ const SOURCES     = [
     'js/engine/animation/skinnedMesh.js',
     'js/engine/animation/animationPlayer.js',
     'js/engine/animation/animatedInstance.js',
+    'js/racing/racingUnits.js',
     'js/racing/racingPalette.js',
     'js/racing/game/racingModelConverter.js',
     'js/racing/game/racingWheelModels.js',
@@ -63,11 +64,8 @@ const SOURCES     = [
     'js/racing/game/racingCarView.js',
     'js/racing/game/racingPitCrewSchedule.js',
     'js/racing/game/racingPitCrew.js',
-    'js/racing/game/racingCarState.js',
-    'js/racing/game/racingPlayer.js',
-    'js/racing/game/racingGame.js',
 ];
-const CLASSES    = ['RacingPalette', 'RacingModelConverter', 'RacingWheelModels', 'RacingCarPhysics', 'RacingCarView', 'RacingPitCrewSchedule', 'RacingPitCrew', 'RacingGame', 'Mat4', 'Matrix'];
+const CLASSES    = ['RacingPalette', 'RacingModelConverter', 'RacingWheelModels', 'RacingCarPhysics', 'RacingCarView', 'RacingPitCrewSchedule', 'RacingPitCrew', 'RacingUnits', 'Mat4', 'Matrix'];
 const DATA       = 'assets/virtual_racing/';
 const COURSE     = 'big_forest';
 // Its index in the start grids of race.json (the courses of the original's order).
@@ -133,7 +131,7 @@ class PitCrewBench {
             this._equal(name(n) + ': events at the original\'s ticks', events.map((event) => (event.name + '@' + Math.round(event.at))).join(' '), original.map((event) => (event.name + '@' + event.tick)).join(' '));
         });
         for (const step of GAME_STEPS) {
-            const label = (n) => (name(n) + ' at ' + (step * this.RacingGame.TICK_MS).toFixed(1) + ' ms: ');
+            const label = (n) => (name(n) + ' at ' + (step * this.RacingUnits.TICK_MS).toFixed(1) + ' ms: ');
             this._play(crew, step).forEach((events, n) => {
                 const late = events.filter((event, i) => ((original[i] === undefined) || ((event.at + TICK_EPSILON) < original[i].tick) || ((event.at - step) >= (original[i].tick + TICK_EPSILON))));
                 this._equal(label(n) + 'same events, same order', events.map((event) => event.name).join(' '), original.map((event) => event.name).join(' '));
@@ -143,7 +141,7 @@ class PitCrewBench {
         for (const [k, times] of SCHEDULES.entries()) {
             const schedule = new this.RacingPitCrewSchedule(times.delays, times.ends.map((end, n) => (this.RacingPitCrewSchedule.CLIP_END / (end - times.delays[n]))));
             for (const step of GAME_STEPS) {
-                this._onSchedule(crew, schedule, step, original, ('schedule ' + (k + 1) + ' at ' + (step * this.RacingGame.TICK_MS).toFixed(1) + ' ms'));
+                this._onSchedule(crew, schedule, step, original, ('schedule ' + (k + 1) + ' at ' + (step * this.RacingUnits.TICK_MS).toFixed(1) + ' ms'));
             }
         }
         for (const code of CARS) {
@@ -172,7 +170,7 @@ class PitCrewBench {
             this.loader.endBatch();
         });
         const [x, height, z] = data.race.startGrids[code].race[COURSE_INDEX][START_PLACE];
-        const position       = [(x * this.RacingGame.METRES_PER_ENTITY_UNIT * (mirror ? -1 : 1)), (height * this.RacingGame.METRES_PER_HEIGHT_UNIT), (z * this.RacingGame.METRES_PER_ENTITY_UNIT)];
+        const position       = [(x * this.RacingUnits.METRES_PER_ENTITY_UNIT * (mirror ? -1 : 1)), (height * this.RacingUnits.METRES_PER_HEIGHT_UNIT), (z * this.RacingUnits.METRES_PER_ENTITY_UNIT)];
         // As the game: every instance made before the car is placed (the loader sets new ones as loaded).
         view.bind();
         crew.bind();
@@ -210,7 +208,7 @@ class PitCrewBench {
     // end in the frame the schedule puts them in.
     _onSchedule(crew, schedule, step, original, label) {
         const heard   = this._play(crew, step, schedule);
-        const seconds = (ticks) => ((ticks * this.RacingGame.TICK_MS) / this.RacingGame.MS_PER_SECOND);
+        const seconds = (ticks) => ((ticks * this.RacingUnits.TICK_MS) / this.RacingUnits.MS_PER_SECOND);
         const frame   = (seconds(step) + TICK_EPSILON);
         const last    = (name) => Math.max(...heard.map((events) => seconds(events.find((event) => (event.name === name)).at)));
         const inFrame = (at, expected) => ((at >= (expected - TICK_EPSILON)) && ((at - frame) < expected));
@@ -231,7 +229,7 @@ class PitCrewBench {
             .setOnFinished((n) => hear(n, 'finished'))
             .show(true)
             .start(schedule, this.RacingPitCrew.CLIPS.map(() => this.Mat4.create()));
-        const lastTick = (LAST_TICK + ((this.RacingPitCrewSchedule.END_RANGE[1] - this.RacingPitCrewSchedule.CLIP_END) * this.RacingGame.MS_PER_SECOND / this.RacingGame.TICK_MS));
+        const lastTick = (LAST_TICK + ((this.RacingPitCrewSchedule.END_RANGE[1] - this.RacingPitCrewSchedule.CLIP_END) * this.RacingUnits.MS_PER_SECOND / this.RacingUnits.TICK_MS));
         while (at < lastTick) {
             at += step;
             crew.update(step + STEP_LEAD);

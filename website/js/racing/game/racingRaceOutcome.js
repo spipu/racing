@@ -27,6 +27,52 @@ class RacingRaceOutcome {
             ...this.abandons.map((id) => ({id: id, race: null}))
         ];
     }
+
+    /**
+     * The standings as the modal shows them (RacingStandingsModal), from what every device has: the races, the end of
+     * the race, the lobby.
+     *
+     * @param {RacingPlayerRoster}    roster
+     * @param {function(int): string} nicknameOf
+     * @returns {{rows: object[], over: boolean}}
+     */
+    standingRows(roster, nicknameOf) {
+        const onTrack = roster.getAll().filter((player) => (player.getRace() !== null));
+        const rows    = this.standings(onTrack).map((entry, index) => {
+            const race = entry.race;
+            return {
+                place:     ((race !== null) ? (index + 1) : null),
+                nickname:  nicknameOf(entry.id),
+                color:     RacingCarColors.cssOfSlot(entry.id),
+                status:    RacingRaceOutcome.statusOf(race),
+                raceMs:    ((race !== null) ? RacingRaceControl.raceMs(race) : null),
+                bestLapMs: (((race !== null) && (race.lapTimes.length > 0)) ? Math.min(...race.lapTimes) : null),
+                laps:      ((race !== null) ? race.lapTimes.length : 0),
+                own:       (entry.id === roster.getLocal().getId())
+            };
+        });
+
+        return {rows: rows, over: this.over};
+    }
+
+    /**
+     * @param {object|null} race - a player's race, null once it left the race
+     * @returns {string} where it stands: FINISHED, STOPPED (the time ran out), RACING or ABANDON
+     */
+    static statusOf(race) {
+        if (race === null) {
+            return RacingRaceOutcome.ABANDON;
+        }
+        if (race.finished && !race.stopped) {
+            return RacingRaceOutcome.FINISHED;
+        }
+
+        return ((race.stopped) ? RacingRaceOutcome.STOPPED : RacingRaceOutcome.RACING);
+    }
 }
 
 RacingRaceOutcome.FINISH_WINDOW_MS = 30000;
+RacingRaceOutcome.FINISHED         = 'finished';
+RacingRaceOutcome.STOPPED          = 'stopped';
+RacingRaceOutcome.RACING           = 'racing';
+RacingRaceOutcome.ABANDON          = 'abandon';

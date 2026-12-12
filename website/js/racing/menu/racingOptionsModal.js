@@ -64,7 +64,7 @@ class RacingOptionsModal extends AppMenuSettingsModal {
 
     _settingsTab(titleCode, prefix) {
         return {titleCode: titleCode, builder: () => this._buildSettingsList(racingSettings.getDefinitions(prefix)
-            .filter((definition) => (!this._rendererLocked || (definition.key !== RacingOptionsModal.RENDERER_KEY))))};
+            .filter((definition) => (!this._rendererLocked || (definition.key !== RacingSettings.RENDERER_KEY))))};
     }
 
     // The race settings, then outside a race the clearing of every best time and of the progress: a race keeps the
@@ -194,7 +194,6 @@ class RacingOptionsModal extends AppMenuSettingsModal {
 
 RacingOptionsModal.DEVICE_REFRESH_MS = 500;
 RacingOptionsModal.SOURCE            = 'https://github.com/spipu/racing';
-RacingOptionsModal.RENDERER_KEY      = 'display.renderer';
 // The help page: each heading and its lines.
 RacingOptionsModal.HELP = [
     ['help.race', ['help.race.solo', 'help.race.laps']],

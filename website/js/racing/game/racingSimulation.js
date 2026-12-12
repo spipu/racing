@@ -52,10 +52,12 @@ class RacingSimulation {
      * @param {object}   data
      * @param {object}   data.physics          - physics.json
      * @param {object}   data.race             - race.json
-     * @param {object}   data.course           - the course's export (its collision)
+     * @param {RacingCourseCollision} data.collision - the course's
+     * @param {object[]} data.pitBoxes         - RacingPitBoxes.of: two in a race of several players
      * @param {object}   data.multiplayerGrids - multiplayer_grids.json
      * @param {object}   data.selection        - {course, mirror, reverse, car, gearbox}
      * @param {boolean}  data.manual           - the manual gearbox
+     * @param {int}      data.courseIndex      - the course's, in the tables of the original (start grids, physics)
      * @param {boolean}  data.multiplayer      - a race of several players
      * @param {int}      data.laps
      * @param {string[]} data.lapJingles       - music command of the lap done, by laps done (racingSound.laps)
@@ -65,8 +67,8 @@ class RacingSimulation {
      */
     adoptRace(data, onFinish, onRecord) {
         this._data      = data;
-        this._collision = new RacingCourseCollision(data.course.collision);
-        this._pitBoxes  = RacingPitBoxes.of(data.race, data.selection.course, this._collision, data.multiplayer);
+        this._collision = data.collision;
+        this._pitBoxes  = data.pitBoxes;
         this._onFinish  = onFinish;
         this._onRecord  = onRecord;
 
@@ -82,7 +84,7 @@ class RacingSimulation {
     addPlayer(player, record) {
         const {physics: physicsData, race, selection, multiplayer} = this._data;
         const physics = new RacingCarContinuousPhysics(physicsData, selection.car, this._data.manual, {
-            index:     racingCatalog.getCourseIndex(selection.course),
+            index:     this._data.courseIndex,
             collision: this._collision,
             ...race.courses[selection.course],
             pit:       {...RacingCarPhysics.coursePit(race, selection.course), boxes: this._pitBoxes.map((box) => [box.x, box.z])},
@@ -93,7 +95,7 @@ class RacingSimulation {
         // After a wall or a crash the player steers (user decision: the original drives the car back to its line 2 s).
         physics.drivenBackOnTrack = false;
         physics.pitWorkByCrew = true;
-        physics.place(...RacingSimulation.startPlace(this._data, player.getId()));
+        physics.place(...RacingStartGrid.placeOf(this._data, player.getId()));
         // A place behind the line (Big Forest's grid, a reversed course's): the first crossing counts no lap.
         if (physics.progress > RacingCarPhysics.LINE_GAP) {
             physics.startBehindLine();
@@ -112,7 +114,7 @@ class RacingSimulation {
         if (multiplayer) {
             raceControl.setSplitAgainst((pass) => this._aheadPassMs(player, pass));
         }
-        player.enterRace(physics, raceControl);
+        player.enterRace(physics, raceControl, new RacingRaceView(raceControl.laps).capture(raceControl));
         player.getCarState().capture(physics);
         this._carsChanged();
         this._pitWork.set(id, new RacingPitWork(player, this._events, this._random));
@@ -126,7 +128,7 @@ class RacingSimulation {
      * @param {RacingPlayer} player
      */
     removePlayer(player) {
-        const race = player.getRace();
+        const race = player.getRaceControl();
         // Abandoned: gone after the start, before its finish (user decision); gone on the grid, it never raced.
         if (this._data.multiplayer && (race !== null) && race.started && !race.finished) {
             this._outcome.abandons.push(player.getId());
@@ -151,7 +153,7 @@ class RacingSimulation {
      * @param {{lapMs: number, checkpointsMs: (number|null)[]}} record
      */
     setRecord(player, record) {
-        player.getRace().setRecord(record);
+        player.getRaceControl().setRecord(record);
 
         return this;
     }
@@ -161,26 +163,6 @@ class RacingSimulation {
      */
     getOutcome() {
         return this._outcome;
-    }
-
-    /**
-     * The Time Attack's place alone (the pole of the grid at Big Forest, user decision: no more pit start), else the
-     * slot's place of the grid of 8; a sub poses its cars there too until the main's first state.
-     *
-     * @param {object} data - see adoptRace
-     * @param {int}    slot - the player's
-     * @returns {number[]} [x, height, z, heading] in entity units
-     */
-    static startPlace(data, slot) {
-        const {race, multiplayerGrids, selection, multiplayer} = data;
-        if (multiplayer) {
-            return multiplayerGrids.grids[selection.course][selection.car][slot - RacingPlayer.MAIN_ID];
-        }
-        if (RacingSimulation.GRID_POLE_COURSES.includes(selection.course)) {
-            return multiplayerGrids.grids[selection.course][selection.car][RacingSimulation.POLE];
-        }
-
-        return race.startGrids[selection.car].race[racingCatalog.getCourseIndex(selection.course)][RacingSimulation.TIME_ATTACK_PLACE];
     }
 
     // Alone, the start lights on every course (user decision: the original starts Big Forest in the pit box, $6AB4);
@@ -201,14 +183,14 @@ class RacingSimulation {
         let left  = ticks;
         let first = true;
         while (left > 0) {
-            const boundary = (Math.floor(this._clock + RacingSimulation.EPSILON) + 1);
+            const boundary = (RacingUnits.wholeTicks(this._clock) + 1);
             const step     = Math.min(left, (boundary - this._clock));
             for (const player of players) {
-                this._stepPlayer(player, (commands.get(player.getId()) ?? RacingSimulation.NEUTRAL_COMMAND), step, first);
+                this._stepPlayer(player, (commands.get(player.getId()) ?? RacingCommand.NEUTRAL), step, first);
             }
             left       -= step;
             first       = false;
-            this._clock = ((Math.abs(this._clock + step - boundary) < RacingSimulation.EPSILON) ? boundary : (this._clock + step));
+            this._clock = ((Math.abs(this._clock + step - boundary) < RacingUnits.TICK_EPSILON) ? boundary : (this._clock + step));
             if (this._clock === boundary) {
                 this._collide(players);
             }
@@ -218,6 +200,7 @@ class RacingSimulation {
         }
         for (const player of players) {
             player.getCarState().capture(player.getPhysics());
+            player.getRace().capture(player.getRaceControl());
         }
     }
 
@@ -226,18 +209,18 @@ class RacingSimulation {
         const outcome = this._outcome;
         let finished  = 0;
         for (const player of players) {
-            const race = player.getRace();
+            const race = player.getRaceControl();
             finished += ((race.finished) ? 1 : 0);
             this._previousPlaces[player.getId()] = race.place;
         }
         if ((this._endTick === null) && (finished > 0)) {
-            this._endTick = (this._clock + (RacingRaceOutcome.FINISH_WINDOW_MS / RacingRaceControl.TICK_MS));
+            this._endTick = (this._clock + (RacingRaceOutcome.FINISH_WINDOW_MS / RacingUnits.TICK_MS));
         }
         if (this._endTick !== null) {
-            outcome.countdownMs = (Math.max(0, (this._endTick - this._clock)) * RacingRaceControl.TICK_MS);
+            outcome.countdownMs = (Math.max(0, (this._endTick - this._clock)) * RacingUnits.TICK_MS);
             if (this._clock >= this._endTick) {
                 for (const player of players) {
-                    player.getRace().stop();
+                    player.getRaceControl().stop();
                 }
                 finished = players.length;
             }
@@ -247,7 +230,7 @@ class RacingSimulation {
         ranking.push(...players);
         ranking.sort(this._byStanding);
         ranking.forEach((player, index) => {
-            player.getRace().place = (index + 1);
+            player.getRaceControl().place = (index + 1);
         });
         outcome.over = ((players.length > 0) && (finished === players.length));
         this._overtakes(players);
@@ -255,8 +238,8 @@ class RacingSimulation {
 
     // The finished cars by their race time, the stopped ones where they were stopped, then the others by $87E2.
     _standingOrder(a, b) {
-        const raceA = a.getRace();
-        const raceB = b.getRace();
+        const raceA = a.getRaceControl();
+        const raceB = b.getRaceControl();
         const doneA = (raceA.finished && !raceA.stopped);
         const doneB = (raceB.finished && !raceB.stopped);
         if (doneA || doneB) {
@@ -271,10 +254,10 @@ class RacingSimulation {
 
     // The race time at a pass of the car placed just ahead of the player, null when it leads or has not passed there.
     _aheadPassMs(player, pass) {
-        const place = player.getRace().place;
+        const place = player.getRaceControl().place;
         for (const other of this._cars) {
-            if (other.getRace().place === (place - 1)) {
-                return (other.getRace().passesMs[pass] ?? null);
+            if (other.getRaceControl().place === (place - 1)) {
+                return (other.getRaceControl().passesMs[pass] ?? null);
             }
         }
 
@@ -286,15 +269,15 @@ class RacingSimulation {
     // Sand Park, its rank against the lane bits of the road under player 1 ($888A, a bug: user decision, left out).
     _overtakes(players) {
         for (const player of players) {
-            const race     = player.getRace();
+            const race     = player.getRaceControl();
             const previous = (this._previousPlaces[player.getId()] ?? 0);
             if ((previous === race.place) || (previous === 0) || !race.started || race.finished) {
                 continue;
             }
-            const other = players.find((candidate) => ((candidate.getRace().place === previous)
+            const other = players.find((candidate) => ((candidate.getRaceControl().place === previous)
                 && (this._previousPlaces[candidate.getId()] === race.place)));
             if ((other !== undefined) && RacingSimulation._overtakeHeard(player.getPhysics(), other.getPhysics())) {
-                this._events.sound(player.getId(), RacingSimulation.OVERTAKE_SOUNDS[this._data.selection.car]);
+                this._events.sound(player.getId(), RacingCarProfiles.of(this._data.selection.car).overtakeSound);
             }
         }
     }
@@ -314,7 +297,7 @@ class RacingSimulation {
         if (first) {
             this._previousCommands.set(id, command);
         }
-        player.getRace().update(step);
+        player.getRaceControl().update(step);
         this._sendSounds(player);
         this._pitWork.get(id).update(step);
     }
@@ -415,18 +398,9 @@ class RacingSimulation {
     }
 }
 
-// No grid of the original's Time Attack: its place is the pit box (user decision: the pole of the grid of 8 instead).
-RacingSimulation.GRID_POLE_COURSES = ['big_forest'];
-RacingSimulation.POLE              = 0;
-// A race alone starts on the first place of the race grid of the original, the Time Attack's.
-RacingSimulation.TIME_ATTACK_PLACE = 0;
 RacingSimulation.CONTACT_MIN_CARS  = 2;
 // The free pit box of a car when another holds each (RacingCarPhysics.freePitBox).
 RacingSimulation.NO_PIT_BOX        = -1;
-RacingSimulation.EPSILON           = 1e-6;
-// A player without a command this step: off the pedals, wheels straight.
-RacingSimulation.NEUTRAL_COMMAND   = new RacingCommand();
-// The overtaking sound by car, and when it plays ($87E2): speeds +$04 apart by more than 20, more than 100 together.
-RacingSimulation.OVERTAKE_SOUNDS   = {formula: 'B3', stock: 'CC', prototype: 'CF'};
+// When the overtaking sound plays ($87E2): speeds +$04 apart by more than 20, more than 100 together.
 RacingSimulation.OVERTAKE_GAP_KMH  = 20;
 RacingSimulation.OVERTAKE_SUM_KMH  = 100;
